@@ -159,7 +159,7 @@ button.card{text-align:left;width:100%}
 .nav .camb:active span.c{background:var(--pp)}
 .chead{flex:none;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 20px 4px}
 .rbtn{width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);display:grid;place-items:center}
-.rbtn svg{width:26px;height:26px;fill:none;stroke:var(--nm);stroke-width:2;stroke-linecap:round}
+.rbtn{color:var(--nm)}.rbtn svg{width:26px;height:26px;fill:none;stroke:var(--nm);stroke-width:2;stroke-linecap:round}
 .rbtn.help{color:var(--dg);font-weight:700;font-size:16px;border:1.5px solid var(--dg);box-shadow:none}
 .who{display:flex;flex-direction:column;align-items:center}
 .easy.av{width:88px;height:88px;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 8px rgb(0 0 0/.1)}
@@ -376,7 +376,7 @@ def('home','홈',()=>{const t=TIPS[S.tipIdx%TIPS.length];
  return {noBar:true,nav:'home',raw:`
  <div class="chead"><button class="rbtn" ${at('tab','more')} aria-label="더보기"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></svg></button>
  <div class="who">${easy('av','hello')}<span class="pill">EASY</span></div>
- <button class="rbtn help" ${G('help')}><span>도움</span></button></div>
+ <button class="rbtn" ${G('help')} aria-label="도움"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>
  <main class="body chat" id="chat">
   <p class="ctime">오늘 · 오사카 3일 차</p>
   <div class="cb">영숙님, 안녕하세요. 여행 친구 EASY예요. 오늘도 한 걸음씩 함께할게요.</div>
