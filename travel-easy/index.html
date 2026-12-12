@@ -147,7 +147,7 @@ button.card{text-align:left;width:100%}
 .map .pin{position:absolute;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pm);border:3px solid #fff;box-shadow:0 0 0 1px var(--pm)}
 .map .lab{position:relative;z-index:1;background:#fff;border-radius:999px;padding:4px 12px;font-size:16px;font-weight:700;border:1px solid var(--nb)}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 4px 12px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);position:relative;z-index:2}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;padding:6px 4px 12px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);position:relative;z-index:2}
 .nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;line-height:20px;color:var(--ns);min-height:60px;justify-content:flex-end;padding:0}
 .nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--nm);font-weight:700}.nav button.on svg{stroke-width:2.6}
@@ -347,7 +347,7 @@ def('home','홈',()=>({logo:true,right:`<button class="tx" ${G('more')}>설정</
   ${tile('직원에게 물어보기','말이 필요할 때 대신 물어봐 드려요',G('f06-b01'),'06')}
   ${tile('자유시간 첫걸음','지금 할 일 하나를 같이 정해요',G('f07-01'),'07')}
   ${tile('오늘의 상식','하루 1분 여행 상식',G('f03-01'),'03')}
- </div></section>
+ </div>${btn('도움이 필요해요',G('help'),'d')}</section>
  <section class="sec"><h3>여행 준비</h3><div class="tiles">
   ${tile('여행 계획 만들기','몇 가지만 고르면 AI가 일정을 만들어요',G('f01-01'),'01')}
   ${tile('예약 캡처로 일정','캡처 한 장으로 큰 동선을 짜요',G('f02-01'),'02')}
@@ -363,7 +363,7 @@ def('sched','일정',()=>({title:'일정',back:false,nav:'sched',body:`
  ${opt('새 여행 계획 만들기','몇 가지 질문에 답하면 AI가 만들어요',0,G('f01-01'),'＋',1)}
  ${opt('예약 캡처로 일정 만들기','항공권 · 호텔 캡처 한 장부터',0,G('f02-01'),'▢',1)}</section>`}));
 
-def('help','도움',()=>({title:'도움',back:false,nav:'help',body:`
+def('help','도움',()=>({title:'도움',body:`
  <h2 class="t2">어떤 도움이 필요하세요?</h2>
  ${opt('직원에게 물어보기','AI가 대신 묻고 결과만 알려 드려요',0,G('f06-b01'),'💬',1)}
  ${opt('메뉴판 읽기','찍으면 한국어로 바꿔 드려요',0,G('f05-01'),'◎',1)}
@@ -374,6 +374,10 @@ def('help','도움',()=>({title:'도움',back:false,nav:'help',body:`
 
 def('more','더보기',()=>{const li=(t,sub,attr)=>`<button class="li" ${attr}><span class="v"><span class="bl" style="display:block">${t}</span>${sub?`<span class="bs mute">${sub}</span>`:''}</span><span class="mute">›</span></button>`;
  return {title:'더보기',back:false,nav:'more',body:`
+ <section class="sec"><h3>도움</h3><div class="card" style="padding:4px 20px">
+  ${li('도움이 필요해요','휴대폰 분실 · 길 잃음 · 몸이 안 좋을 때',G('help'))}
+  ${li('직원에게 물어보기','AI가 대신 묻고 결과만 알려 드려요',G('f06-b01'))}
+  ${li('택시 카드','기사님께 보여 주는 일본어 카드',G('f04-b04'))}</div></section>
  <section class="sec"><h3>내 여행</h3><div class="card" style="padding:4px 20px">
   ${li('새 여행 계획 만들기','몇 가지만 고르면 AI가 일정을 만들어요',G('f01-01'))}
   ${li('예약 캡처로 일정 만들기','항공권 · 호텔 캡처 한 장부터',G('f02-01'))}
@@ -567,7 +571,7 @@ def('f04-a01','04-A01 일정 확정 완료',()=>({title:'',back:true,body:`
  <h3 class="st">다음에 무엇을 할까요?</h3>
  ${opt('일행에게 보내기','미경 · 순자가 앱 없이 일정을 볼 수 있어요',0,G('f04-a02'),'↗',1)}
  ${opt('3일 차 자유일정 채우기','07 첫걸음이 도와요',0,G('f07-01'),'👣',1)}
- ${opt('현장에서 필요한 도움','05 원스텝 도움 · 06 AI 대리 대화',0,at('tab','help'),'?',1)}`,
+ ${opt('현장에서 필요한 도움','05 원스텝 도움 · 06 AI 대리 대화',0,G('help'),'?',1)}`,
  foot:btn('일행에게 보내기',G('f04-a02'))}));
 def('f04-a02','04-A02 여행방 만들기·공유 정보',()=>({title:'여행방 만들기',right:'<span class="stp">1/2</span>',body:`
  <div class="field"><label for="room">여행방 이름</label><input id="room" value="${esc(S.room)}"></div>
@@ -689,7 +693,7 @@ def('f04-b11','04-B11 종이 카드 PDF',()=>web({title:'종이 카드',body:`
  ${note('','인터넷이 없어도 쓸 수 있는 마지막 백업이에요','일행 모두 휴대폰을 쓸 수 없을 때를 위한 종이 카드예요. 실제 서비스에서는 PDF로 내려받아 인쇄해요.')}`}));
 
 // ===== 05 메뉴판 =====
-def('f05-01','05-01 진입',()=>({title:'오사카 · 3일 차',right:`<button class="tx" ${G('more')}>설정</button>`,body:`
+def('f05-01','05-01 진입',()=>({title:'오사카 · 3일 차',back:false,nav:'menu',right:`<button class="tx" ${G('more')}>설정</button>`,body:`
  <div class="card weak"><div class="hd"><span class="lb mute">지금 알고 있어요</span></div><div class="chips">${chip('도톤보리 라멘집',0,'','info')}${chip('일행 3명',0,'','info')}${chip('다음 일정 16:00',0,'','info')}</div></div>
  <h2 class="t2">메뉴판을 읽어 드릴까요?</h2>
  <p class="bl mute">찍으면 한국어로 바꿔 드려요. 무엇을 주문할지는 영숙 님이 직접 고르세요.</p>
@@ -892,7 +896,7 @@ function loader(title,steps,next,msg,extra='',right='',foot=''){
 
 /* ---------- router & render ---------- */
 let cur='home',hist=[];
-const TABS=['home','sched','help','more'];
+const TABS=['home','sched','more','f05-01'];
 function go(id,o={}){if(!SC[id])id='home';T.forEach(clearTimeout);T=[];S._p=0;
  if(!o.replace&&cur!==id)hist.push(cur);if(TABS.includes(id))hist=[];cur=id;if(S.web&&!id.startsWith('f04-b')&&!['f04-b05','f04-b06'].includes(id))S.web=false;
  save();setHash(id);render(1)}
@@ -902,9 +906,9 @@ let hashLock=false;
 function setHash(id){hashLock=true;try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}setTimeout(()=>hashLock=false,0)}
 addEventListener('hashchange',()=>{if(hashLock)return;const id=location.hash.slice(1);if(SC[id]&&id!==cur)go(id)});
 
-const NAVI={"home": "<path d=\"M4 11 12 4l8 7\"/><path d=\"M6 10v10h12V10\"/><path d=\"M10 20v-5h4v5\"/>", "sched": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6\"/>", "cam": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5\"/><path d=\"M12 16.8v.2\"/>", "more": "<circle cx=\"6\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"18\" cy=\"12\" r=\"1.2\"/>"};
+const NAVI={"home": "<path d=\"M4 11 12 4l8 7\"/><path d=\"M6 10v10h12V10\"/><path d=\"M10 20v-5h4v5\"/>", "sched": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6\"/>", "cam": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5\"/><path d=\"M12 16.8v.2\"/>", "menu": "<path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h4\"/>", "more": "<circle cx=\"6\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"18\" cy=\"12\" r=\"1.2\"/>"};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[k]}</svg>`;
-function navHtml(on){const it=[['home','홈'],['sched','일정'],['cam','사진 한 장'],['help','도움'],['more','더보기']];
+function navHtml(on){const it=[['home','홈'],['sched','일정'],['menu','메뉴판 번역'],['more','더보기']];
  return `<nav class="nav" aria-label="하단 메뉴">${it.map(([k,l])=>k==='cam'?`<button class="camb" ${G('f05-01')} aria-label="사진 한 장 찍기"><span class="c">${ico('cam')}</span>${l}</button>`:`<button class="${on===k?'on':''}" ${at('tab',k)} ${on===k?'aria-current="page"':''}>${ico(k)}${l}</button>`).join('')}</nav>`}
 
 function render(top){
@@ -931,7 +935,7 @@ function toast(t){const el=document.getElementById('toast');if(!el)return;el.tex
 /* ---------- actions ---------- */
 const val=id=>(document.getElementById(id)||{}).value||'';
 const A={
- back,home:()=>go('home'),tab:v=>go(v),
+ back,home:()=>go('home'),tab:v=>go(v==='menu'?'f05-01':v),
  set:v=>{const [k,x]=v.split('|');S[k]=/^\d+$/.test(x)&&typeof S0[k]==='number'?+x:(typeof S0[k]==='boolean'?x==='1':x);if(k==='dest')S.destIn='';save();render()},
  toast:v=>toast(v),
  nomic:()=>toast('이 미리보기에서는 마이크를 쓸 수 없어요. 글자로 써 주세요.'),
