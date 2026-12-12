@@ -147,14 +147,33 @@ button.card{text-align:left;width:100%}
 .map .pin{position:absolute;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pm);border:3px solid #fff;box-shadow:0 0 0 1px var(--pm)}
 .map .lab{position:relative;z-index:1;background:#fff;border-radius:999px;padding:4px 12px;font-size:16px;font-weight:700;border:1px solid var(--nb)}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-.nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;padding:6px 4px 12px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);position:relative;z-index:2}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;line-height:20px;color:var(--ns);min-height:60px;justify-content:flex-end;padding:0}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:4px;margin:0 12px 14px;padding:6px;border-radius:32px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);position:relative;z-index:2}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:16px;line-height:20px;color:var(--ns);min-height:64px;justify-content:center;padding:4px 0;border-radius:26px;white-space:nowrap}
 .nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav button.on{color:var(--nm);font-weight:700}.nav button.on svg{stroke-width:2.6}
+.nav button.on{color:var(--nm);font-weight:700;background:#EDEEF2}.nav button.on svg{stroke-width:2.6}
 .nav .camb span.c{width:64px;height:64px;margin-top:-30px;border-radius:50%;background:var(--pm);color:#fff;display:grid;place-items:center;box-shadow:0 0 8px rgb(0 0 0/.15);border:4px solid #fff}
 .nav .camb span.c svg{width:30px;height:30px;stroke:#fff;stroke-width:2.2}
 .nav .camb{color:var(--pm);font-weight:700;white-space:nowrap}
 .nav .camb:active span.c{background:var(--pp)}
+.chead{flex:none;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 20px 4px}
+.rbtn{width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);display:grid;place-items:center}
+.rbtn svg{width:26px;height:26px;fill:none;stroke:var(--nm);stroke-width:2;stroke-linecap:round}
+.rbtn.help{color:var(--dg);font-weight:700;font-size:16px;border:1.5px solid var(--dg);box-shadow:none}
+.who{display:flex;flex-direction:column;align-items:center}
+.easy.av{width:84px;height:84px;background:#fff;border-radius:50%;padding:8px;box-shadow:0 0 8px rgb(0 0 0/.1)}
+.who .pill{margin-top:-12px;background:#fff;border-radius:999px;padding:4px 16px;font-size:18px;font-weight:700;box-shadow:0 0 8px rgb(0 0 0/.1);position:relative}
+.chat{gap:8px;justify-content:flex-start;padding-top:8px}
+.ctime{text-align:center;font-size:16px;color:var(--ns);margin:4px 0 8px}
+.cb{align-self:flex-start;max-width:88%;background:#F0F1F4;border-radius:22px;padding:14px 18px;font-size:19px;line-height:1.5;display:flex;flex-direction:column;gap:6px;border:0;text-align:left}
+.cb.ccard{background:#fff;border:1px solid var(--nb);width:88%}
+.cb.me{align-self:flex-end;background:var(--pw);border:1px solid var(--pw2)}
+.cact{align-self:flex-start;margin-top:4px;min-height:44px;border-radius:999px;border:1.5px solid var(--pm);background:#fff;color:var(--pm);font-weight:700;font-size:17px;padding:6px 16px}
+.qr{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}.qr .chip{flex:none;white-space:nowrap}
+.qr .chip{background:#fff;border-color:var(--nb)}
+.cinput{flex:none;display:flex;align-items:center;gap:4px;margin:0 12px 8px;min-height:60px;border-radius:999px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);padding:4px 6px}
+.cinput input{flex:1;border:0;outline:0;font-size:18px;background:none;min-height:48px;padding:0 4px}
+.cinput .ib{width:48px;height:48px;border-radius:50%;border:0;background:none;font-size:26px;display:grid;place-items:center}
+.cinput .ib svg{width:26px;height:26px;fill:none;stroke:var(--nm);stroke-width:1.8;stroke-linecap:round}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{border:1px solid var(--nb);background:#fff;border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:118px}
 .tile b{font-size:20px;line-height:26px}
@@ -253,7 +272,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const yen=n=>'¥'+n.toLocaleString('en-US');
 
 /* ---------- state ---------- */
-const S0={dest:'오사카',destIn:'',dmode:'기간만',days:4,who:'배우자와',pace:'여유롭게',likes:['맛집','구경'],stay:'',plan:0,pday:1,
+const S0={chat:[],dest:'오사카',destIn:'',dmode:'기간만',days:4,who:'배우자와',pace:'여유롭게',likes:['맛집','구경'],stay:'',plan:0,pday:1,
   caps:[],capChips:['천천히'],capText:'',party:3,partyOk:false,hotelPick:0,manual:{date:'11/14(토) ~ 11/17(화)',hotel:'우메다 ○○호텔',flight:'11/14 12:50 · 간사이공항',party:'3명'},
   flight:{from:'인천(ICN)',to:'간사이(KIX)',date:'11/14(토)',time:'10:30 → 12:50'},rday:2,altRoute:false,confirmed:false,
   tipOn:true,tipTime:'오전 9시',tipAuto:true,tipIdx:0,
@@ -338,22 +357,35 @@ const NAMES={};
 const def=(id,name,fn)=>{SC[id]=fn;NAMES[id]=name};
 
 // ===== 홈 / 탭 =====
-def('home','홈',()=>({logo:true,right:`<button class="tx" ${G('more')}>설정</button>`,nav:'home',body:`
- <h2 class="t2">영숙님, 오늘 일정이에요</h2>
- <button class="card" ${G('f02-10')}><div class="hd">${badge('다음 일정')}<span class="bs mute">오사카 · 3일 차</span></div><b class="st">12:00 점심 · 라멘집</b><span class="bs mute">걸어서 8분 (예상)</span></button>
- <button class="card weak" ${G('f03-02')}><span class="lb mute">오늘의 여행 상식 · 일본</span><b class="bl" style="font-weight:700">${TIPS[S.tipIdx%TIPS.length].t}</b></button>
- <section class="sec"><h3>여행 중</h3><div class="tiles">
-  ${tile('메뉴판 읽기','사진 한 장이면 돼요',G('f05-01'),'05')}
-  ${tile('직원에게 물어보기','말이 필요할 때 대신 물어봐 드려요',G('f06-b01'),'06')}
-  ${tile('자유시간 첫걸음','지금 할 일 하나를 같이 정해요',G('f07-01'),'07')}
-  ${tile('오늘의 상식','하루 1분 여행 상식',G('f03-01'),'03')}
- </div>${btn('도움이 필요해요',G('help'),'d')}</section>
- <section class="sec"><h3>여행 준비</h3><div class="tiles">
-  ${tile('여행 계획 만들기','몇 가지만 고르면 AI가 일정을 만들어요',G('f01-01'),'01')}
-  ${tile('예약 캡처로 일정','캡처 한 장으로 큰 동선을 짜요',G('f02-01'),'02')}
-  ${tile('일행과 일정 나누기','앱 설치 없이 링크로 봐요',G('f04-a01'),'04')}
-  ${tile('일행 화면 보기','링크를 받은 일행의 화면',`${at('web')}`,'04')}
- </div></section>`}));
+const ROUTES=[[/메뉴|번역|주문|라멘/,'f05-01','메뉴판 읽기','메뉴판을 찍으면 한국어로 바꿔 드릴게요. 무엇을 주문할지는 영숙 님이 직접 고르세요.'],
+ [/직원|물어|대신|줄|자리/,'f06-b01','직원에게 물어보기','제가 직원에게 대신 물어보고 결과만 알려 드릴게요. 시작은 영숙 님이 눌러 주세요.'],
+ [/자유|심심|뭐 하|뭐하|산책|쉬고/,'f07-01','자유시간 첫걸음','좋아요. 한 가지씩 물어보고 지금 할 일 하나를 같이 정해 볼게요.'],
+ [/택시/,'f04-b04','택시 카드','기사님께 보여 드릴 일본어 카드를 준비했어요.'],
+ [/도움|잃어|아파|아프|길을/,'help','도움 화면 열기','걱정 마세요. 필요한 일본어 카드와 연락처를 바로 보여 드릴게요.'],
+ [/캡처|예약/,'f02-01','예약 캡처로 일정','항공권과 호텔 캡처를 올려 주시면 하루 큰 동선을 제안해 드릴게요.'],
+ [/계획|새 여행|어디로/,'f01-01','여행 계획 만들기','몇 가지만 골라 주시면 일정을 만들어 드릴게요.'],
+ [/일정|오늘|내일/,'sched','일정 보기','오늘은 3일 차예요. 12:00에 라멘집 점심이 있고, 오후는 자유시간이에요.'],
+ [/상식|팁/,'f03-02','오늘의 상식','오늘의 여행 상식을 보여 드릴게요.'],
+ [/일행|공유|링크|보내/,'f04-a02','일행과 일정 나누기','일행이 앱 설치 없이 링크로 일정을 볼 수 있게 해 드릴게요.']];
+const QUICK=[['메뉴판 읽어 줘','f05-01'],['직원에게 물어봐 줘','f06-b01'],['자유시간에 뭐 하지?','f07-01'],['오늘 일정 보여 줘','sched']];
+def('home','홈',()=>{const t=TIPS[S.tipIdx%TIPS.length];
+ const log=(S.chat||[]).map(m=>m.me?`<div class="cb me">${esc(m.t)}</div>`:`<div class="cb">${esc(m.t)}${m.go?`<button class="cact" ${G(m.go)}>${esc(m.l)} ›</button>`:''}</div>`).join('');
+ return {noBar:true,nav:'home',raw:`
+ <div class="chead"><button class="rbtn" ${at('tab','more')} aria-label="더보기"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></svg></button>
+ <div class="who">${easy('av')}<span class="pill">이지</span></div>
+ <button class="rbtn help" ${G('help')}><span>도움</span></button></div>
+ <main class="body chat" id="chat">
+  <p class="ctime">오늘 · 오사카 3일 차</p>
+  <div class="cb">영숙님, 안녕하세요. 여행 친구 이지예요. 오늘도 한 걸음씩 함께할게요.</div>
+  <button class="cb ccard" ${G('f02-10')}>${badge('다음 일정')}<b class="st">12:00 점심 · 라멘집</b><span class="bs mute">걸어서 8분 (예상)</span></button>
+  <button class="cb ccard" ${G('f03-02')}><span class="lb mute">오늘의 여행 상식 · 일본</span><b class="bl" style="font-weight:700">${t.t}</b></button>
+  <div class="cb">무엇을 도와드릴까요? 아래에서 고르거나 편하게 말씀해 주세요.</div>
+  ${log}
+ </main>
+ <div class="qr">${QUICK.map(([l,g])=>`<button class="chip" ${at('ask2',l)}>${l}</button>`).join('')}</div>
+ <form class="cinput" id="cform"><button type="button" class="ib" ${at('plus')} aria-label="더하기">＋</button><input id="cmsg" placeholder="이지에게 말하기" aria-label="이지에게 말하기" autocomplete="off"><button type="button" class="ib" ${at('nomic')} aria-label="말하기"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></form>`,
+ after:()=>{const c=document.getElementById('chat');if(c&&S.chat&&S.chat.length)c.scrollTop=c.scrollHeight;
+  document.getElementById('cform').onsubmit=e=>{e.preventDefault();const v=val('cmsg').trim();if(v)A.ask2(v)}}}});
 
 def('sched','일정',()=>({title:'일정',back:false,nav:'sched',body:`
  <div class="row2"><h2 class="t2 grow">오사카 3박 4일</h2>${S.confirmed?badge('확정','ok'):badge('확정 전','n')}</div>
@@ -927,6 +959,7 @@ let sheet='';
 function sheetHtml(){if(!sheet)return'';
  if(sheet==='hard')return `<div class="sheetbg" data-bg="1"><div class="sheet"><span class="lb warnT">읽기 어려움</span><h3 class="t2" lang="ja">本日のおすすめ</h3><p class="bl">“오늘의 추천”이라고 적혀 있어요. 글씨가 흐려 메뉴 이름과 가격은 읽지 못했어요.</p>${btn('직원에게 물어보기',G('f06-b01'))}${btn('닫기',at('closeSheet'),'g')}</div></div>`;
  if(sheet==='card')return `<div class="sheetbg" style="background:#fff;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:20px" ${at('closeSheet')}><b class="jpbig" style="font-size:40px;line-height:56px;text-align:center" lang="ja">3人です。<br>座って待てる<br>場所は<br>ありますか？</b><span class="bl mute">눌러서 닫기</span></div>`;
+ if(sheet==='plus')return `<div class="sheetbg" data-bg="1"><div class="sheet"><h3 class="t2">무엇을 보낼까요?</h3>${opt('메뉴판 사진','찍거나 골라서 한국어로 읽기',0,G('f05-02'),'◎',1)}${opt('예약 캡처','항공권 · 호텔 화면으로 일정 만들기',0,G('f02-02'),'▢',1)}${btn('닫기',at('closeSheet'),'g')}</div></div>`;
  if(sheet==='newlink')return `<div class="sheetbg" data-bg="1"><div class="sheet"><h3 class="t2">새 링크를 만들까요?</h3><p class="bl">지금 링크는 바로 닫히고, 일행에게 새 링크를 다시 보내야 해요.</p>${btn('새 링크 만들기',at('doNewLink'))}${btn('그만두기',at('closeSheet'),'g')}</div></div>`;
  return '';
 }
@@ -998,6 +1031,8 @@ const A={
  skipMood:()=>{S.mood='골목 구경';go('f07-03')},
  placeOk:()=>{const t=val('placeIn').trim();if(t)S.place=t.slice(0,20);go('f07-04')},
  skipDist:()=>{S.dist='가까이';go('f07-05')},
+ ask2:v=>{const r=ROUTES.find(x=>x[0].test(v));S.chat=[...(S.chat||[]),{me:1,t:v.slice(0,120)},r?{t:r[3],go:r[1],l:r[2]}:{t:'아직 그 말은 잘 모르겠어요. 아래 버튼 중에서 골라 주시겠어요?'}].slice(-12);save();render()},
+ plus:()=>{sheet='plus';render()},
  reset:()=>{S=structuredClone(S0);save();toast('처음 상태로 되돌렸어요');go('home')}
 };
 
