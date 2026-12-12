@@ -147,13 +147,14 @@ button.card{text-align:left;width:100%}
 .map .pin{position:absolute;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pm);border:3px solid #fff;box-shadow:0 0 0 1px var(--pm)}
 .map .lab{position:relative;z-index:1;background:#fff;border-radius:999px;padding:4px 12px;font-size:16px;font-weight:700;border:1px solid var(--nb)}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-.nav{flex:none;display:flex;align-items:flex-end;justify-content:space-around;padding:6px 6px 14px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1)}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:16px;color:var(--ns);min-width:60px;min-height:56px;justify-content:flex-end}
-.nav button i{width:26px;height:26px;border-radius:8px;background:var(--nb);display:block}
-.nav button.on{color:var(--nm);font-weight:700}.nav button.on i{background:var(--nm)}
-.nav .cam{margin-top:-28px}
-.nav .cam span{width:72px;height:72px;border-radius:50%;background:var(--pm);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1.15;box-shadow:0 0 8px rgb(0 0 0/.15)}
-.nav .cam{color:var(--pm);font-weight:700}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 4px 12px;background:#fff;box-shadow:0 0 8px rgb(0 0 0/.1);position:relative;z-index:2}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;line-height:20px;color:var(--ns);min-height:60px;justify-content:flex-end;padding:0}
+.nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--nm);font-weight:700}.nav button.on svg{stroke-width:2.6}
+.nav .camb span.c{width:64px;height:64px;margin-top:-30px;border-radius:50%;background:var(--pm);color:#fff;display:grid;place-items:center;box-shadow:0 0 8px rgb(0 0 0/.15);border:4px solid #fff}
+.nav .camb span.c svg{width:30px;height:30px;stroke:#fff;stroke-width:2.2}
+.nav .camb{color:var(--pm);font-weight:700;white-space:nowrap}
+.nav .camb:active span.c{background:var(--pp)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{border:1px solid var(--nb);background:#fff;border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:118px}
 .tile b{font-size:20px;line-height:26px}
@@ -367,21 +368,26 @@ def('help','도움',()=>({title:'도움',back:false,nav:'help',body:`
  ${opt('직원에게 물어보기','AI가 대신 묻고 결과만 알려 드려요',0,G('f06-b01'),'💬',1)}
  ${opt('메뉴판 읽기','찍으면 한국어로 바꿔 드려요',0,G('f05-01'),'◎',1)}
  ${opt('택시 카드','기사님께 보여 주는 일본어 카드',0,G('f04-b04'),'🚕',1)}
- ${opt('자유시간 첫걸음','지금 할 일 하나를 같이 정해요',0,G('f07-01'),'👣',1)}
  <div style="flex:1"></div>
  ${note('','위치는 자동으로 공유되지 않아요','도움 카드는 인터넷이 끊겨도 열 수 있도록 저장해 둘 수 있어요.')}`,
  foot:btn('도움이 필요해요',G('f04-b05'),'d')}));
 
-def('more','더보기',()=>({title:'더보기',back:false,nav:'more',body:`
- <div class="list">
-  <button class="li" ${G('f03-03')}><span class="v bl">상식 알림 설정</span><span class="mute">›</span></button>
-  <button class="li" ${G('f04-a08')}><span class="v bl">여행방 · 링크 관리</span><span class="mute">›</span></button>
-  <button class="li" ${G('f04-a06')}><span class="v bl">일행 의견 ${badge(S.opinions.length+'개','n')}</span><span class="mute">›</span></button>
-  <button class="li" ${at('web')}><span class="v bl">일행 화면 미리보기</span><span class="mute">›</span></button>
-  <button class="li" ${G('all')}><span class="v bl">전체 화면 목록 (와이어프레임 번호)</span><span class="mute">›</span></button>
- </div>
+def('more','더보기',()=>{const li=(t,sub,attr)=>`<button class="li" ${attr}><span class="v"><span class="bl" style="display:block">${t}</span>${sub?`<span class="bs mute">${sub}</span>`:''}</span><span class="mute">›</span></button>`;
+ return {title:'더보기',back:false,nav:'more',body:`
+ <section class="sec"><h3>내 여행</h3><div class="card" style="padding:4px 20px">
+  ${li('새 여행 계획 만들기','몇 가지만 고르면 AI가 일정을 만들어요',G('f01-01'))}
+  ${li('예약 캡처로 일정 만들기','항공권 · 호텔 캡처 한 장부터',G('f02-01'))}
+  ${li('자유시간 첫걸음','지금 할 일 하나를 같이 정해요',G('f07-01'))}</div></section>
+ <section class="sec"><h3>일행</h3><div class="card" style="padding:4px 20px">
+  ${li('일행과 일정 나누기','앱 설치 없이 링크로 봐요',G('f04-a02'))}
+  ${li('일행 의견 '+badge(S.opinions.length+'개','n'),'',G('f04-a06'))}
+  ${li('여행방 · 링크 관리','',G('f04-a08'))}
+  ${li('일행이 보는 화면 미리보기','',at('web'))}</div></section>
+ <section class="sec"><h3>설정</h3><div class="card" style="padding:4px 20px">
+  ${li('상식 알림 설정',S.tipOn?`켬 · 매일 ${S.tipTime}`:'끔',G('f03-03'))}
+  ${li('전체 화면 목록','와이어프레임 번호로 바로 열기',G('all'))}</div></section>
  ${note('ai','AI가 판단한 것은 영숙 님이 승인한 뒤에만 확정돼요','예약이나 결제는 대신하지 않아요. 가격과 시간은 “예상”으로 보여 드려요.')}
- ${btn('처음 상태로 되돌리기',at('reset'),'g')}`}));
+ ${btn('처음 상태로 되돌리기',at('reset'),'g')}`}});
 
 def('all','전체 화면 목록',()=>{const groups={};Object.keys(NAMES).forEach(k=>{const m=k.match(/^f(\d\d)/);const g=m?m[1]:'00';(groups[g]=groups[g]||[]).push(k)});
  const GN={'00':'탭 화면','01':'01 여행 계획 · AI 일정 만들기','02':'02 캡처 한 장 일정','03':'03 하루 1분 상식','04':'04 동행인 링크','05':'05 카메라 번역 · 메뉴판 주문','06':'06 AI 대리 대화','07':'07 자유시간 첫걸음'};
@@ -896,8 +902,10 @@ let hashLock=false;
 function setHash(id){hashLock=true;try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}setTimeout(()=>hashLock=false,0)}
 addEventListener('hashchange',()=>{if(hashLock)return;const id=location.hash.slice(1);if(SC[id]&&id!==cur)go(id)});
 
+const NAVI={"home": "<path d=\"M4 11 12 4l8 7\"/><path d=\"M6 10v10h12V10\"/><path d=\"M10 20v-5h4v5\"/>", "sched": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6\"/>", "cam": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5\"/><path d=\"M12 16.8v.2\"/>", "more": "<circle cx=\"6\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"18\" cy=\"12\" r=\"1.2\"/>"};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[k]}</svg>`;
 function navHtml(on){const it=[['home','홈'],['sched','일정'],['cam','사진 한 장'],['help','도움'],['more','더보기']];
- return `<nav class="nav">${it.map(([k,l])=>k==='cam'?`<button class="cam" ${G('f05-01')}><span>사진<br>한 장</span></button>`:`<button class="${on===k?'on':''}" ${at('tab',k)} aria-current="${on===k}"><i></i>${l}</button>`).join('')}</nav>`}
+ return `<nav class="nav" aria-label="하단 메뉴">${it.map(([k,l])=>k==='cam'?`<button class="camb" ${G('f05-01')} aria-label="사진 한 장 찍기"><span class="c">${ico('cam')}</span>${l}</button>`:`<button class="${on===k?'on':''}" ${at('tab',k)} ${on===k?'aria-current="page"':''}>${ico(k)}${l}</button>`).join('')}</nav>`}
 
 function render(top){
  const s=SC[cur]();const backOn=s.back!==false&&!TABS.includes(cur);
