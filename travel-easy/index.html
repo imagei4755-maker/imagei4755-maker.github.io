@@ -803,13 +803,14 @@ async function audioUrl(t,lang){
  if(S.gkey){try{const r=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(S.gkey)}`,{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({input:{text:t},voice:{languageCode:lang,ssmlGender:'FEMALE'},audioConfig:{audioEncoding:'MP3',speakingRate:lang.startsWith('ja')?.92:1}})});const j=await r.json();if(j.audioContent)return 'data:audio/mp3;base64,'+j.audioContent}catch(e){}}
  return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang.slice(0,2)}&q=${encodeURIComponent(t)}`}
+let warned={};const noVoice=lang=>{if(warned[lang])return;warned[lang]=1;toast(lang.startsWith('ja')?'일본어 목소리를 불러오지 못했어요. 인터넷 연결을 확인하거나 크롬·엣지에서 열어 주세요.':'목소리를 불러오지 못했어요.')};
 const useOnline=lang=>lang.startsWith('ja')?(S.jaVoice==='online'||!pickVoice(lang)):!pickVoice(lang);
 function playOne(t,lang,o,tok){return new Promise(res=>{let ok=false;const f=()=>{if(!ok){ok=true;res()}};
  if(tok!==ttok)return f();
- if(!useOnline(lang)&&TTS){const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,t.length*260+3000);return}
+ if(!useOnline(lang)&&TTS&&pickVoice(lang)){const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,t.length*260+3000);return}
  (async()=>{for(const c of chunks(t)){if(tok!==ttok)break;const url=await audioUrl(c,lang);if(tok!==ttok)break;
    await new Promise(r2=>{const a=new Audio();curAudio=a;a.referrerPolicy='no-referrer';a.src=url;let d=false;const g=()=>{if(!d){d=true;r2()}};a.onended=g;
-    a.onerror=()=>{if(TTS){const u=new SpeechSynthesisUtterance(c);u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;u.onend=g;u.onerror=g;speechSynthesis.speak(u)}else g()};
+    a.onerror=()=>{const v=pickVoice(lang);if(TTS&&v){const u=new SpeechSynthesisUtterance(c);u.lang=lang;u.voice=v;u.onend=g;u.onerror=g;speechSynthesis.speak(u)}else{noVoice(lang);g()}};
     a.play().catch(()=>a.onerror());setTimeout(g,c.length*320+6000)})}f()})()})}
 function talk(list,done){
  if(!list.length){done&&done();return false}
