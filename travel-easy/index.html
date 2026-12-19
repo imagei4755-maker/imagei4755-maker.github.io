@@ -110,6 +110,11 @@ h1,h2,h3,p{margin:0}
 .cb.on .ck{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
 .cb.on .ck .ic{width:14px;height:14px;stroke-width:3}
 .cb.off{border-style:dashed;color:var(--med);font-weight:500;cursor:default}
+.msg.bot{position:relative}
+.spk{align-self:flex-end;margin:-2px -6px -6px 0;width:40px;height:40px;border:0;border-radius:50%;background:var(--wk);color:var(--pm);display:grid;place-items:center}
+.spk .ic{width:20px;height:20px}
+.vt .live{color:var(--ink)}
+.vlink{position:relative;border:0;background:none;color:var(--sub);font-size:15px;text-decoration:underline;align-self:center;min-height:36px}
 .typing{align-self:flex-start;background:#fff;border-radius:16px;padding:16px 18px;display:flex;gap:5px;flex:none}
 .typing i{width:8px;height:8px;border-radius:50%;background:var(--med);animation:dot 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
@@ -379,7 +384,7 @@ const statusIcons='<svg viewBox="0 0 64 12" aria-hidden="true"><rect x="0" y="7"
 const S0={phase:'none',plan:{flight:false,extra:[],dest:'',party:0,pace:'',table:false,kyoto:false,confirmed:false},
  log:[],s08:'',asked:false,trMode:'ai',chipOn:'',routeTo:'',rmode:0,cart:{},raw:false,
  sday:3,wtab:'일정',wday:1,wsos:'공공기관',addr:'hotel',share:{일정:true,주소카드:true,긴급연락처:true},
- tipOn:true,tipTime:'오전 9시',rainOn:true,tipIdx:0,fs:1,stat:{tr:0,menu:0},tr:'',cafe:''};
+ tipOn:true,tipTime:'오전 9시',rainOn:true,ttsAll:false,tipIdx:0,fs:1,stat:{tr:0,menu:0},tr:'',cafe:''};
 let S;
 try{S=Object.assign(structuredClone(S0),JSON.parse(localStorage.getItem('te2-state')||'{}'))}catch(e){S=structuredClone(S0)}
 const save=()=>{try{localStorage.setItem('te2-state',JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}};
@@ -488,6 +493,7 @@ function msgHtml(m,i){
  if(m.sub)h+=`<span class="msub">${m.sub}</span>`;
  if(m.btns)h+=`<div class="cbs">${m.btns.map((b,j)=>{const on=m.pick===j,off=m.pick!=null&&!on&&!b.nav;
   return `<button class="cb ${b.nav?'':on?'on':off?'off':''}" ${A('mb',i+'|'+j)}${on||off?' aria-disabled="true"':''}>${esc(b.l)}${on?`<i class="ck">${ic('check')}</i>`:''}</button>`}).join('')}</div>`;
+ if(TTS&&m.k==='bot')h+=`<button class="spk" ${A('sayMsg',i)} aria-label="소리로 듣기">${ic('spk')}</button>`;
  return h+'</div>';
 }
 /* 버튼 상태: 그 일을 마쳤을 때 고른 표시로 바뀌어요 */
@@ -497,7 +503,8 @@ function say(me,bots,delay=700){
  if(me)S.log.push({k:'me',t:me});
  S._typing=true;save();if(cur==='room')render();
  clearTimeout(typingTimer);
- typingTimer=setTimeout(()=>{S._typing=false;[].concat(bots||[]).forEach(b=>S.log.push(Object.assign({k:'bot'},b)));save();if(cur==='room')render()},delay);
+ const voice=S._viaVoice||S.ttsAll;S._viaVoice=false;
+ typingTimer=setTimeout(()=>{S._typing=false;const bs=[].concat(bots||[]);bs.forEach(b=>S.log.push(Object.assign({k:'bot'},b)));save();if(cur==='room'){render();if(voice)talk(bs.flatMap(b=>msgSpeech(b)))}},delay);
 }
 const nextLine=()=>{if(S.phase!=='trip')return '';if(!S.asked)return vText('sched');if(!S.s08)return vText('s08');return vText('line')};
 
@@ -530,9 +537,9 @@ function chips(){const p=S.plan;
 def('room','여행방',()=>{const R=roomInfo(),V=S._voice;
  let bottom;
  if(V){const p=V.p,w=VOICE[V.k].w.slice(0,p);
-  const txt=w.length?w.map((x,i)=>esc(x)+(i===VOICE[V.k].br&&w.length>i+1?'<br>':' ')).join(''):'<span class="hint">편하게 말씀해 주세요</span>';
+  const txt=V.live?(V.txt?`<span class="live">${esc(V.txt)}</span>`:'<span class="hint">말씀해 주세요. 한국어로 들을게요.</span>'):w.length?w.map((x,i)=>esc(x)+(i===VOICE[V.k].br&&w.length>i+1?'<br>':' ')).join(''):'<span class="hint">편하게 말씀해 주세요</span>';
   bottom=`<section class="vp" aria-label="음성 입력"><div class="vl" role="status">${ic('mic')}<span>듣고 있어요</span><i class="dots" aria-hidden="true"><b></b><b></b><b></b></i></div>
-  <p class="vt" aria-live="polite">${txt}</p><div class="vact"><button class="xbtn" ${A('vClose')} aria-label="음성 입력 그만하기">${ic('x')}</button><button class="pill p" ${A('vDone')}>다 말했어요</button></div></section>`}
+  <p class="vt" aria-live="polite">${txt}</p><div class="vact"><button class="xbtn" ${A('vClose')} aria-label="음성 입력 그만하기">${ic('x')}</button><button class="pill p" ${A('vDone')}>다 말했어요</button></div>${V.live?`<button class="vlink" ${A('vDemo')}>마이크 대신 예시 문장으로 보기</button>`:''}</section>`}
  else bottom=`<div class="dock"><div class="chips" role="toolbar" aria-label="빠른 기능">${chips().map(([l,i,at,key])=>`<button class="chip ${key&&S.chipOn===key?'on':''}" ${at}>${ic(i)}${l}</button>`).join('')}</div>
   <div class="inbar"><form class="inp" id="cform"><button type="button" class="ib" ${A('plus')} aria-label="사진 올리기">${ic('plus')}</button><input id="cmsg" placeholder="이지에게 쓰기" aria-label="이지에게 쓰기" autocomplete="off"><button class="ib" aria-label="보내기">${ic('up')}</button></form>
   <button class="micb" ${A('mic')} aria-label="말하기">${ic('mic')}</button></div></div>`;
@@ -541,7 +548,7 @@ def('room','여행방',()=>{const R=roomInfo(),V=S._voice;
  <main class="log z" id="log" aria-live="polite">${S.log.map(msgHtml).join('')}${S._typing?'<div class="typing" aria-label="이지가 쓰는 중"><i></i><i></i><i></i></div>':''}</main>${bottom}`,
  after:()=>{const l=document.getElementById('log');if(l)l.scrollTop=l.scrollHeight;
   const f=document.getElementById('cform');if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('cmsg').value.trim()||nextLine();if(!v){toast('아래 대화 버튼이나 기능 칩을 눌러 주세요');return}send(v)};
-  if(V){const n=VOICE[V.k].w.length;T.push(setTimeout(()=>{if(!S._voice)return;if(V.p>=n){A_.vDone()}else{S._voice.p++;render()}},V.p===0?900:V.p>=n?1400:480))}}}});
+  if(V&&!V.live){const n=VOICE[V.k].w.length;T.push(setTimeout(()=>{if(!S._voice)return;if(V.p>=n){A_.vDone()}else{S._voice.p++;render()}},V.p===0?900:V.p>=n?1400:480))}}}});
 
 /* 여행방에 글 보내기 */
 function send(v){v=v.slice(0,200);
@@ -659,6 +666,7 @@ def('record','여행 기록',()=>{const trip=S.phase==='trip';
 def('noti','알림과 내 취향',()=>page('알림과 내 취향',`
  <div><div class="tog"><div class="tx"><b>하루 1분 상식</b><span>일본 생활 규칙을 하루 한 가지씩</span></div>${sw(S.tipOn,'tg','tipOn')}</div>
  ${S.tipOn?`<div class="chipsel" style="padding:4px 0 12px">${['오전 9시','낮 12시','저녁 7시'].map(t=>`<button class="${S.tipTime===t?'on':''}" ${A('tipTime',t)}>${t}</button>`).join('')}</div>`:''}
+ <div class="tog"><div class="tx"><b>이지 대답을 늘 소리로 듣기</b><span>말로 물으면 꺼져 있어도 소리로 대답해요</span></div>${sw(S.ttsAll,'tg','ttsAll')}</div>
  <div class="tog"><div class="tx"><b>비 예보 미리 알림</b><span>야외 일정과 겹치면 이지가 먼저 알려요</span></div>${sw(S.rainOn,'tg','rainOn')}</div></div>
  <h3 style="font-size:18px;margin-top:8px">내 여행 취향</h3>
  <div class="seg">${[['slow','여유롭게'],['full','알차게']].map(([k,l])=>`<button class="${(S.plan.pace||'slow')===k?'on':''}" ${A('setPace',k)}>${l}</button>`).join('')}</div>
@@ -729,7 +737,7 @@ def('order-show','주문 문장 · 직원에게 보여주기',()=>({cls:'staffv'
  <main class="pbody z"><div class="olist">${cartIds().map(k=>`<div><span><b lang="ja">${M(k).jp}</b><br><span>${M(k).ko}</span></span><em>×${S.cart[k]}</em></div>`).join('')}</div>
  <p class="jpL" lang="ja" style="font-size:28px;line-height:40px">これをください。</p><p class="koS">이것을 주세요.</p>
  <div class="money"><span class="mute">합계 (예상)</span><b>${yen(cartSum())}</b></div></main>
- <footer class="pfoot">${bt('주문했어요',A('orderDone'))}${bt('다시 고르기',A('back'),'s')}</footer>`}));
+ <footer class="pfoot">${TTS?bt(`${ic('spk')}일본어로 들려주기`,A('sayOrder'),'s'):''}${bt('주문했어요',A('orderDone'))}${bt('다시 고르기',A('back'),'s')}</footer>`}));
 
 /* ---------- S07 이지로 통역하기 ---------- */
 const steps=n=>`<div class="steps">${['1 묻기','2 대답 듣기','3 정리'].map((s,i)=>`<span class="${i<n?'done':i===n?'on':''}">${s}</span>`).join('')}</div>`;
@@ -739,21 +747,39 @@ def('tr-ask','이지로 통역하기 · 직원에게 묻는 중',()=>{const show
  <div class="vfoot"><div class="acts">${show?'':`<button class="pill" ${A('speak')}>${ic('spk')}다시 말하기</button>`}<button class="pill p" ${A('trHear')}>직원분 대답 듣기</button></div>
  <button class="xbtn" ${A('back')} aria-label="그만하고 닫기">${ic('x')}</button></div>`,
  after:()=>{if(!show)speak()}}});
-def('tr-hear','이지로 통역하기 · 상대방 대답 듣기',()=>{const p=S._p||0,n=JP_A.length,done=p>n;
+def('tr-hear','이지로 통역하기 · 상대방 대답 듣기',()=>{const p=S._p||0,n=JP_A.length,done=p>=n,started=!!S._hs;
  return {cls:'voice',time:'13:17',html:`<div class="vtop"><div class="vl" role="status">${ic('mic')}<span>${done?'직원분 대답을 들었어요':'직원분 대답을 듣고 있어요'}</span>${done?'':'<i class="dots" aria-hidden="true"><b></b><b></b><b></b></i>'}</div>${steps(1)}</div>
- <main class="vbody z" aria-live="polite"><p class="jpM" lang="ja">${JP_A.slice(0,p).join('')}${p<n?'<span class="caret"></span>':''}</p>${done?`<p class="koM">${KO_A}</p><p class="warnT">번역이 틀릴 수 있어요. 숫자가 다르면 다시 물어봐 주세요.</p>`:''}</main>
- <div class="vfoot">${done?`<div class="acts"><button class="pill" ${A('trAgain')}>다시 물어보기</button><button class="pill p" ${A('trSum')}>여행방에 정리하기</button></div>`:''}
+ <main class="vbody z" aria-live="polite"><p class="jpM" lang="ja">${started?JP_A.slice(0,done?n:p+1).join(''):''}${done?'':'<span class="caret"></span>'}</p>${done?`<p class="koM">${KO_A}</p><p class="warnT">번역이 틀릴 수 있어요. 숫자가 다르면 다시 물어봐 주세요.</p>`:''}</main>
+ <div class="vfoot">${done?`<div class="acts"><button class="pill" ${A('trReplay')}>${ic('spk')}다시 듣기</button><button class="pill" ${A('trAgain')}>다시 물어보기</button><button class="pill p" ${A('trSum')}>여행방에 정리하기</button></div>`:''}
  <button class="xbtn" ${A('back')} aria-label="그만하고 닫기">${ic('x')}</button></div>`,
- after:()=>{if(!done)T.push(setTimeout(()=>{S._p=p+1;render()},p===0?900:1100))}}});
-function speak(){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(JP_Q);u.lang='ja-JP';u.rate=.9;const v=ss.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
-const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+ after:()=>{if(!started){T.push(setTimeout(()=>{if(cur==='tr-hear'){S._hs=true;render()}},800));return}
+  if(!done){const next=()=>{if(cur==='tr-hear'&&(S._p||0)===p){S._p=p+1;render()}};
+   if(!talk([[JP_A[p],'ja-JP',{alt:1,pitch:1.1}]],()=>T.push(setTimeout(next,300))))T.push(setTimeout(next,1300))}
+  else if(!S._koSaid){S._koSaid=true;talk([[plain(KO_A),'ko-KR']])}}}});
+/* ---------- 목소리 (한국어 · 일본어) ---------- */
+const TTS='speechSynthesis' in window;
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};if(TTS){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
+const pickVoice=(lang,alt)=>{const l=lang.slice(0,2).toLowerCase();const vs=voices.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));return (alt&&vs[1])||vs.find(v=>/google|yuna|kyoko|heami|haruka|sunhi|nanami/i.test(v.name))||vs[0]};
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+function talk(list,done){
+ if(!TTS||!list.length){done&&done();return false}
+ const ss=speechSynthesis;try{ss.cancel()}catch(e){}
+ let fin=false;const end=()=>{if(fin)return;fin=true;done&&done()};
+ const est=list.reduce((a,[t,l])=>a+t.length*(l.startsWith('ja')?230:170),1500);
+ setTimeout(()=>{list.forEach(([t,lang,o={}],k)=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;if(k===list.length-1){u.onend=end;u.onerror=end}ss.speak(u)})},60);
+ T.push(setTimeout(end,est));return true}
+const speak=()=>talk([[JP_Q,'ja-JP']]);
+const msgSpeech=m=>m.say||[[plain([m.h,m.t,m.sub].filter(Boolean).join(' ')),'ko-KR']];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const stopRec=(abort)=>{if(rec){const r=rec;rec=null;try{abort?r.abort():r.stop()}catch(e){}}};
+const hush=()=>{stopRec(1);try{speechSynthesis.cancel()}catch(e){}};
 
 /* ---------- 주소카드 크게 ---------- */
 def('addr','주소카드 크게 보기',()=>{const a=ADDR[S.addr]||ADDR.hotel;
  return page('주소카드',`
  ${lead(a.name,'택시 기사님이나 현지 직원에게 보여주세요.',a.kind)}
  <div class="addr">${ic(a.icon)}<span class="please" lang="ja">ここまでお願いします。</span><b class="nm" lang="ja">${a.jp}</b><span class="zip" lang="ja">${a.zip}</span><b class="ad" lang="ja">${a.ad}</b></div>`,
- `<a class="btn s" href="${gmap(a.jp+' '+a.ad)}" target="_blank" rel="noopener">${ic('map')}지도 열기</a>`)});
+ (TTS?bt(`${ic('spk')}일본어로 들려주기`,A('sayAddr'),'s'):'')+`<a class="btn s" href="${gmap(a.jp+' '+a.ad)}" target="_blank" rel="noopener">${ic('map')}지도 열기</a>`)});
 
 /* ---------- 일행 웹 (앱 설치 없음) ---------- */
 def('web','일행 여행 웹',()=>{const tab=S.wtab,d=DAYS(),names=['영숙','미경','순자'].slice(0,Math.max(S.plan.party,3));
@@ -834,9 +860,10 @@ const A_={
  chipStart:()=>go('p-start'),
  plus:()=>{if(S.phase!=='trip'&&!S.plan.confirmed)go('p-photo');else go('order')},
  mic:()=>{const k=S.phase!=='trip'?null:!S.asked?'sched':!S.s08?'s08':'line';if(!k){toast('여행 준비 중에는 대화 속 버튼을 눌러 이어서 해 주세요');return}S._vAfter='send';openVoice(k)},
- vClose:()=>{S._voice=null;T.forEach(clearTimeout);T=[];render()},
- vDone:()=>{const V=S._voice;if(!V)return;S._voice=null;T.forEach(clearTimeout);T=[];const txt=vText(V.k);
-  if(V.k==='s07'){S.chipOn='tr';say(txt,{h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',btns:[{l:'이지가 대신 묻기',a:'trAsk',v:'ai',tag:'tr'},{l:'화면만 보여주기',a:'trAsk',v:'show',tag:'tr'}]},900)}
+ vClose:()=>{stopRec(1);S._voice=null;T.forEach(clearTimeout);T=[];render()},
+ vDemo:()=>{stopRec(1);if(S._voice){S._voice.live=false;S._voice.p=0;render()}},
+ vDone:()=>{const V=S._voice;if(!V)return;S._voice=null;stopRec();T.forEach(clearTimeout);T=[];const txt=(V.live&&V.txt.trim())||vText(V.k);S._viaVoice=true;
+  if(V.k==='s07'){S.chipOn='tr';say(txt,{h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',say:[['이렇게 물어볼게요.','ko-KR'],[JP_Q,'ja-JP']],btns:[{l:'이지가 대신 묻기',a:'trAsk',v:'ai',tag:'tr'},{l:'화면만 보여주기',a:'trAsk',v:'show',tag:'tr'}]},900)}
   else send(txt)},
  /* 여행 만들기 */
  shot:v=>{S._shot=+v;render()},
@@ -902,10 +929,14 @@ const A_={
  trStart:()=>{S.chipOn='tr';openVoice('s07')},
  trAsk:v=>{S.trMode=v;go('tr-ask')},
  speak:()=>speak(),
- trHear:()=>go('tr-hear',{replace:true}),
+ trHear:()=>{S._hs=false;S._koSaid=false;go('tr-hear',{replace:true})},
+ trReplay:()=>talk([...JP_A.map(j=>[j,'ja-JP',{alt:1,pitch:1.1}]),[plain(KO_A),'ko-KR']]),
+ sayMsg:v=>{const m=S.log[+v];if(m)talk(msgSpeech(m))},
+ sayOrder:()=>talk([...cartIds().map(k=>[`${M(k).jp}を${S.cart[k]}つ`,'ja-JP']),['これをください。','ja-JP']]),
+ sayAddr:()=>{const a=ADDR[S.addr]||ADDR.hotel;talk([['ここまでお願いします。','ja-JP'],[a.jp,'ja-JP'],[a.ad,'ja-JP']])},
  trAgain:()=>go('tr-ask',{replace:true}),
  trSum:()=>{finish('tr',S.trMode);S.stat.tr++;S.chipOn='';toRoom();
-  say(null,{h:'이지로 통역하기 결과',t:'<b class="big" style="font-size:19px">25분쯤, 앉아서 기다릴 수 있대요.</b>',sum:'trRes',sub:'기다릴까요, 다른 곳 갈까요?',btns:[{l:'기다릴게요',a:'trDec',v:'wait',now:1},{l:'다른 곳 찾아줘',a:'trDec',v:'other',now:1}]},900)},
+  S._viaVoice=true;say(null,{h:'이지로 통역하기 결과',say:[['25분쯤, 앉아서 기다릴 수 있대요. 기다릴까요, 다른 곳 갈까요?','ko-KR']],t:'<b class="big" style="font-size:19px">25분쯤, 앉아서 기다릴 수 있대요.</b>',sum:'trRes',sub:'기다릴까요, 다른 곳 갈까요?',btns:[{l:'기다릴게요',a:'trDec',v:'wait',now:1},{l:'다른 곳 찾아줘',a:'trDec',v:'other',now:1}]},900)},
  trDec:v=>{if(v==='wait')say('기다릴게요.',{t:'좋아요. 입구 명단에 <b class="blue">이름</b>을 적고 안쪽 의자에 앉아 계세요. <b class="blue">13:45쯤</b> 들어갈 수 있어요.',sub:'일정은 바꾸지 않았어요.'});
   else say('다른 곳 찾아줘.',{t:'알겠어요. 근처에서 바로 앉아 쉴 수 있는 곳 두 곳을 찾았어요.',sub:'고르기 전까지 일정은 바꾸지 않아요.',btns:[{l:'카페 히나타 · 걸어서 3분',a:'cafe',v:'0',now:1},{l:'킷사 소라 · 걸어서 6분',a:'cafe',v:'1',now:1}]})},
  cafe:v=>{const n=PLACES['cafe'+v].n;say(`${n}로 갈게요.`,{t:`${n}까지 가는 방법을 보여 드릴게요.`,btns:[{l:'가는 방법 보기',a:'routeTo',v:'cafe'+v,nav:1}]})},
@@ -913,7 +944,13 @@ const A_={
  jump:v=>{sheet='';J[v]&&J[v]()},
  reset:()=>{const fs=S.fs;S=structuredClone(S0);S.fs=fs;save();hist=[];go('home')}
 };
-function openVoice(k){if(cur!=='room'){hist=['home'];cur='room'}S._voice={k,p:0};T.forEach(clearTimeout);T=[];setHash('room');render()}
+function openVoice(k){if(cur!=='room'){hist=['home'];cur='room'}hush();S._voice={k,p:0,live:false,txt:''};T.forEach(clearTimeout);T=[];
+ if(SR&&k!=='s07'){try{const r=new SR();rec=r;r.lang='ko-KR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;const V=S._voice;if(!V||rec!==r)return;V.txt=t;const el=document.querySelector('.vt');if(el)el.innerHTML=`<span class="live">${esc(t)}</span>`};
+  r.onerror=()=>{if(rec!==r)return;rec=null;const V=S._voice;if(V&&!V.txt){V.live=false;V.p=0;toast('마이크를 쓸 수 없어서 예시 문장으로 보여 드려요');render()}};
+  r.onend=()=>{if(rec!==r)return;rec=null;const V=S._voice;if(V&&V.live&&V.txt.trim())A_.vDone();else if(V&&V.live){V.live=false;V.p=0;render()}};
+  r.start();S._voice.live=true}catch(e){rec=null;S._voice.live=false}}
+ setHash('room');render()}
 const J={
  reset:()=>A_.reset(),
  jPlan:()=>{newPlan();toRoom()},
