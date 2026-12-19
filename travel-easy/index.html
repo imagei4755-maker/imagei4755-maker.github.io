@@ -384,7 +384,7 @@ const statusIcons='<svg viewBox="0 0 64 12" aria-hidden="true"><rect x="0" y="7"
 const S0={phase:'none',plan:{flight:false,extra:[],dest:'',party:0,pace:'',table:false,kyoto:false,confirmed:false},
  log:[],s08:'',asked:false,trMode:'ai',chipOn:'',routeTo:'',rmode:0,cart:{},raw:false,
  sday:3,wtab:'일정',wday:1,wsos:'공공기관',addr:'hotel',share:{일정:true,주소카드:true,긴급연락처:true},
- tipOn:true,tipTime:'오전 9시',rainOn:true,ttsAll:false,tipIdx:0,fs:1,stat:{tr:0,menu:0},tr:'',cafe:''};
+ tipOn:true,tipTime:'오전 9시',rainOn:true,ttsAll:false,gkey:'',jaVoice:'online',trQ:null,trA:null,tipIdx:0,fs:1,stat:{tr:0,menu:0},tr:'',cafe:''};
 let S;
 try{S=Object.assign(structuredClone(S0),JSON.parse(localStorage.getItem('te2-state')||'{}'))}catch(e){S=structuredClone(S0)}
 const save=()=>{try{localStorage.setItem('te2-state',JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}};
@@ -476,7 +476,8 @@ const SUM={
  table:()=>{const d=DAYS();return `<div class="sum"><b>5월 12일 – 15일 · ${partyLine()}</b><span>${S.plan.pace==='full'?'여러 곳 알차게 보기':'여유롭게 둘러보기'}</span>${d.slice(0,2).map(x=>`<div class="g"><b>${x.d} · ${x.city}</b><span>${x.line}</span>${x.line2?`<span>${x.line2}</span>`:''}</div>`).join('')}</div>`},
  kyoto:()=>`<div class="sum"><div class="g"><b>오전 · 기온</b><span>기온 거리 산책</span></div><div class="g"><b>오후 · 야사카 신사</b><span>기온에서 걸어서 5분</span></div></div>`,
  all:()=>`<div class="sum">${DAYS().map(x=>`<div class="g"><b>${x.d}${x.n===3?'':' · '+x.city}</b><span>${x.line}</span></div>`).join('')}</div>`,
- jp:()=>`<div class="jpbox"><b lang="ja">${jw(JP_Q)}</b><span>${KO_Q}</span></div>`,
+ jp:m=>`<div class="jpbox"><b lang="ja">${jwa(m.ja||JP_Q)}</b><span>${esc(m.ko||KO_Q)}</span></div>`,
+ trLive:m=>`<div class="jpbox"><b lang="ja">${jwa(m.ja)}</b><span>${esc(m.ko)}</span></div>`,
  trRes:()=>`<div class="kv"><span>대기</span><span><b class="blue">25분</b> · 13:45쯤 입장</span><span>자리</span><span>안쪽 의자에서 대기</span><span>할 일</span><span>입구 명단에 이름 적기</span></div>`,
  keep:()=>`<div class="kv tl"><span>14:00</span><span>수족관 예약 유지</span><span>17:00</span><span>우메다 저녁 예약 유지</span></div>`,
  changed:()=>`<div class="kv tl"><span>14:00</span><span>수족관 예약 취소</span><span>14:10</span><span>미술관 상설전 예약 완료</span><span>17:00</span><span>우메다 저녁 예약 유지</span></div>`,
@@ -635,6 +636,7 @@ def('menu','여행방 메뉴',()=>{const c=S.plan.confirmed||S.phase==='trip';co
  <div class="mlist s">
   <button ${G('noti')}>${ic('bell')}<span class="tx"><b>알림과 내 취향</b></span>${ic('chev')}</button>
   <button ${G('font')}>${ic('aa')}<span class="tx"><b>글자 크기</b></span>${ic('chev')}</button>
+  <button ${G('api')}>${ic('chat')}<span class="tx"><b>통역 연결</b></span>${ic('chev')}</button>
   <button ${G('help')}>${ic('help')}<span class="tx"><b>도움말</b></span>${ic('chev')}</button>
  </div></main>`}});
 
@@ -678,6 +680,19 @@ def('font','글자 크기',()=>page('글자 크기',`
  ${[[1,'보통'],[1.12,'크게'],[1.25,'아주 크게']].map(([v,l])=>rowl(l,'',A('fs',v),{sel:1,on:S.fs===v})).join('')}
  <div class="preview"><div class="msg bot" style="background:var(--room)"><span>오후 2시는 수족관 관람, 5시는 우메다 저녁 식사예요.</span></div></div>`));
 
+def('api','통역 연결',()=>{const jv=voicesOf('ja-JP'),kv=voicesOf('ko-KR');
+ return page('통역 연결',`
+ ${lead('통역 연결','번역과 목소리를 인터넷 서비스로 연결해요.')}
+ ${box('지금 연결',S.gkey?'Google Cloud 번역 · 음성 (내 API 키)':'무료 번역 · 온라인 일본어 음성',S.gkey?'키는 이 브라우저에만 저장돼요.':'키 없이 바로 써요. 비공식 무료 연결이라 많이 쓰면 잠시 막힐 수 있어요.')}
+ <div class="field"><label for="gkey">Google Cloud API 키 (선택)</label><input id="gkey" type="password" value="${esc(S.gkey)}" placeholder="AIza로 시작하는 키" autocomplete="off"></div>
+ <p class="mute" style="font-size:15px">Cloud Translation API와 Text-to-Speech API를 켠 키를 넣으면 공식 번역과 더 자연스러운 목소리를 써요. 키는 깃허브에 올라가지 않고 이 브라우저에만 저장돼요.</p>
+ <div class="row2" style="display:flex;gap:10px">${bt('키 저장',A('saveKey'),'s')}${S.gkey?bt('키 지우기',A('clearKey'),'g'):''}</div>
+ <h3 style="font-size:18px;margin-top:6px">일본어 목소리</h3>
+ <div class="seg">${[['online','온라인 음성'],['device','기기 음성']].map(([k,l])=>`<button class="${S.jaVoice===k?'on':''}" ${A('jaVoice',k)}>${l}</button>`).join('')}</div>
+ <p class="mute" style="font-size:15px">이 기기의 일본어 목소리: ${jv.length?esc(jv.map(v=>v.name).slice(0,2).join(', ')):'없음 (기기 음성을 고르면 한국어 목소리가 일본어를 읽어 틀리게 들려요)'}<br>한국어 목소리: ${kv.length?esc(kv[0].name):'없음 (온라인 음성으로 읽어요)'}</p>
+ ${note('음성 인식(마이크)은 크롬·엣지·사파리에서 마이크를 허용하면 동작해요. 안 되면 예시 문장으로 보여 드려요.','n','mic')}
+ <div class="box" id="apiTest" style="display:none"></div>`,
+ bt('연결 확인 (번역하고 읽어 보기)',A('testApi')))});
 def('help','도움말',()=>page('도움말',`
  <div class="qa"><b>이지는 무엇을 하나요?</b><p>여행방에서 일정을 함께 만들고, 메뉴판을 읽어 주고, 직원에게 대신 물어봐요. 막히면 대체 일정을 찾아 드려요.</p></div>
  <div class="qa"><b>이지가 하지 않는 일</b><p>영숙 님 승인 없이 일정·예약·결제를 바꾸지 않아요. 표 사기나 주문처럼 직접 할 수 있는 일에는 끼어들지 않아요.</p></div>
@@ -744,11 +759,18 @@ def('order-show','주문 문장 · 직원에게 보여주기',()=>({cls:'staffv'
 const steps=n=>`<div class="steps">${['1 묻기','2 대답 듣기','3 정리'].map((s,i)=>`<span class="${i<n?'done':i===n?'on':''}">${s}</span>`).join('')}</div>`;
 def('tr-ask','이지로 통역하기 · 직원에게 묻는 중',()=>{const show=S.trMode==='show';
  return {cls:'voice',time:'13:17',html:`<div class="vtop"><div class="vl" role="status">${ic(show?'chat':'spk')}<span>${show?'직원분께 화면을 보여 주세요':'이지가 직원분께 묻고 있어요'}</span>${show?'':'<i class="dots" aria-hidden="true"><b></b><b></b><b></b></i>'}</div>${steps(0)}</div>
- <main class="vbody z"><div class="staff"><small lang="ja">店員さんへ · 직원분께</small><p class="jpL" lang="ja">${jw(JP_Q)}</p><p class="koS">${KO_Q}</p></div><p class="hint">휴대폰을 직원분 쪽으로 들어 주세요</p></main>
+ <main class="vbody z"><div class="staff"><small lang="ja">店員さんへ · 직원분께</small><p class="jpL" lang="ja">${jwa(curQ().ja)}</p><p class="koS">${esc(curQ().ko)}</p></div><p class="hint">휴대폰을 직원분 쪽으로 들어 주세요</p></main>
  <div class="vfoot"><div class="acts">${show?'':`<button class="pill" ${A('speak')}>${ic('spk')}다시 말하기</button>`}<button class="pill p" ${A('trHear')}>직원분 대답 듣기</button></div>
  <button class="xbtn" ${A('back')} aria-label="그만하고 닫기">${ic('x')}</button></div>`,
  after:()=>{if(!show)speak()}}});
-def('tr-hear','이지로 통역하기 · 상대방 대답 듣기',()=>{const p=S._p||0,n=JP_A.length,done=p>=n,started=!!S._hs;
+def('tr-hear','이지로 통역하기 · 상대방 대답 듣기',()=>{const L=S._live;
+ if(L){const fin=L.state==='done';
+  return {cls:'voice',time:'13:17',html:`<div class="vtop"><div class="vl" role="status">${ic('mic')}<span>${fin?'직원분 대답을 들었어요':L.state==='tr'?'한국어로 옮기는 중이에요':'직원분 대답을 듣고 있어요'}</span>${fin?'':'<i class="dots" aria-hidden="true"><b></b><b></b><b></b></i>'}</div>${steps(1)}</div>
+  <main class="vbody z" aria-live="polite"><p class="jpM" lang="ja" id="liveJa">${L.ja?jwa(L.ja):'<span class="hint" style="text-align:left;display:block">직원분께 휴대폰 마이크를 향해 말해 달라고 해 주세요.</span>'}</p>${fin?(L.ko?`<p class="koM">${esc(L.ko)}</p><p class="warnT">번역이 틀릴 수 있어요. 숫자가 다르면 다시 물어봐 주세요.</p>`:`<p class="warnT">번역 서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 다시 들어 주세요.</p>`):''}</main>
+  <div class="vfoot">${fin?`<div class="acts"><button class="pill" ${A('trReplay')}>${ic('spk')}다시 듣기</button><button class="pill" ${A('trListen')}>한 번 더 듣기</button><button class="pill p" ${A('trSum')}>여행방에 정리하기</button></div>`
+   :`<div class="acts"><button class="pill p" ${A('trStopListen')}>다 들었어요</button></div><button class="vlink" ${A('trDemo')}>예시 대답으로 보기</button>`}
+  <button class="xbtn" ${A('back')} aria-label="그만하고 닫기">${ic('x')}</button></div>`}}
+ const p=S._p||0,n=JP_A.length,done=p>=n,started=!!S._hs;
  return {cls:'voice',time:'13:17',html:`<div class="vtop"><div class="vl" role="status">${ic('mic')}<span>${done?'직원분 대답을 들었어요':'직원분 대답을 듣고 있어요'}</span>${done?'':'<i class="dots" aria-hidden="true"><b></b><b></b><b></b></i>'}</div>${steps(1)}</div>
  <main class="vbody z" aria-live="polite"><p class="jpM" lang="ja">${started?JP_A.slice(0,done?n:p+1).map(x=>jw(x)+'<wbr>').join(''):''}${done?'':'<span class="caret"></span>'}</p>${done?`<p class="koM">${KO_A}</p><p class="warnT">번역이 틀릴 수 있어요. 숫자가 다르면 다시 물어봐 주세요.</p>`:''}</main>
  <div class="vfoot">${done?`<div class="acts"><button class="pill" ${A('trReplay')}>${ic('spk')}다시 듣기</button><button class="pill" ${A('trAgain')}>다시 물어보기</button><button class="pill p" ${A('trSum')}>여행방에 정리하기</button></div>`:''}
@@ -757,23 +779,66 @@ def('tr-hear','이지로 통역하기 · 상대방 대답 듣기',()=>{const p=S
   if(!done){const next=()=>{if(cur==='tr-hear'&&(S._p||0)===p){S._p=p+1;render()}};
    if(!talk([[j0(JP_A[p]),'ja-JP',{alt:1,pitch:1.1}]],()=>T.push(setTimeout(next,300))))T.push(setTimeout(next,1300))}
   else if(!S._koSaid){S._koSaid=true;talk([[plain(KO_A),'ko-KR']])}}}});
+/* 직원 대답을 실제로 듣기 (일본어 음성 인식 → 한국어 번역) */
+function listenStaff(){hush();if(!SR)return false;S._live={state:'listen',ja:'',ko:''};
+ try{const r=new SR();rec=r;r.lang='ja-JP';r.interimResults=true;r.continuous=true;
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;if(rec!==r||!S._live)return;S._live.ja=t;const el=document.getElementById('liveJa');if(el)el.innerHTML=jwa(t)};
+  r.onerror=e=>{if(rec!==r)return;rec=null;if(S._live&&!S._live.ja){S._live=null;toast('마이크를 쓸 수 없어서 예시 대답으로 보여 드려요');render()}};
+  r.onend=()=>{if(rec!==r)return;rec=null;finishStaff()};
+  r.start()}catch(e){rec=null;S._live=null;return false}
+ return true}
+async function finishStaff(){const L=S._live;if(!L||L.state!=='listen')return;stopRec();
+ if(!L.ja.trim()){S._live=null;toast('대답이 들리지 않아서 예시 대답으로 보여 드려요');render();return}
+ L.state='tr';render();const ko=await translate(L.ja,'ja','ko');if(S._live!==L)return;L.ko=ko||'';L.state='done';render();if(ko)talk([[ko,'ko-KR']])}
 /* ---------- 목소리 (한국어 · 일본어) ---------- */
 const TTS='speechSynthesis' in window;
 let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};if(TTS){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
-const pickVoice=(lang,alt)=>{const l=lang.slice(0,2).toLowerCase();const vs=voices.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));return (alt&&vs[1])||vs.find(v=>/google|yuna|kyoko|heami|haruka|sunhi|nanami/i.test(v.name))||vs[0]};
+const voicesOf=lang=>{const l=lang.slice(0,2).toLowerCase();return voices.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l))};
+const pickVoice=(lang,alt)=>{const vs=voicesOf(lang);return (alt&&vs[1])||vs.find(v=>/google|yuna|kyoko|heami|haruka|sunhi|nanami|ayumi/i.test(v.name))||vs[0]};
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+/* 일본어는 기본으로 온라인 음성(구글)을 써요. 기기에 일본어 목소리가 없으면 한국어 목소리가 일본어를 읽어 틀리게 들리기 때문이에요. */
+let ttok=0,curAudio=null;
+const chunks=t=>{const out=[];let b='';for(const p of t.split(/(?<=[。．？！?!、,.])/)){if((b+p).length>180&&b){out.push(b);b=''}b+=p}if(b)out.push(b);return out};
+async function audioUrl(t,lang){
+ if(S.gkey){try{const r=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(S.gkey)}`,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({input:{text:t},voice:{languageCode:lang,ssmlGender:'FEMALE'},audioConfig:{audioEncoding:'MP3',speakingRate:lang.startsWith('ja')?.92:1}})});const j=await r.json();if(j.audioContent)return 'data:audio/mp3;base64,'+j.audioContent}catch(e){}}
+ return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang.slice(0,2)}&q=${encodeURIComponent(t)}`}
+const useOnline=lang=>lang.startsWith('ja')?(S.jaVoice==='online'||!pickVoice(lang)):!pickVoice(lang);
+function playOne(t,lang,o,tok){return new Promise(res=>{let ok=false;const f=()=>{if(!ok){ok=true;res()}};
+ if(tok!==ttok)return f();
+ if(!useOnline(lang)&&TTS){const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,t.length*260+3000);return}
+ (async()=>{for(const c of chunks(t)){if(tok!==ttok)break;const url=await audioUrl(c,lang);if(tok!==ttok)break;
+   await new Promise(r2=>{const a=new Audio();curAudio=a;a.referrerPolicy='no-referrer';a.src=url;let d=false;const g=()=>{if(!d){d=true;r2()}};a.onended=g;
+    a.onerror=()=>{if(TTS){const u=new SpeechSynthesisUtterance(c);u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;u.onend=g;u.onerror=g;speechSynthesis.speak(u)}else g()};
+    a.play().catch(()=>a.onerror());setTimeout(g,c.length*320+6000)})}f()})()})}
 function talk(list,done){
- if(!TTS||!list.length){done&&done();return false}
- const ss=speechSynthesis;try{ss.cancel()}catch(e){}
- let fin=false;const end=()=>{if(fin)return;fin=true;done&&done()};
- const est=list.reduce((a,[t,l])=>a+t.length*(l.startsWith('ja')?230:170),1500);
- setTimeout(()=>{list.forEach(([t,lang,o={}],k)=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;if(k===list.length-1){u.onend=end;u.onerror=end}ss.speak(u)})},60);
- T.push(setTimeout(end,est));return true}
-const speak=()=>talk([[j0(JP_Q),'ja-JP']]);
+ if(!list.length){done&&done();return false}
+ const tok=++ttok;try{speechSynthesis.cancel()}catch(e){}if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}
+ (async()=>{for(const [t,lang,o={}] of list){if(tok!==ttok)return;await playOne(t,lang,o,tok)}if(tok===ttok&&done)done()})();
+ return true}
+/* 번역: Google Cloud 키가 있으면 공식 API, 없으면 키 없는 무료 번역 */
+async function translate(q,from,to){q=String(q||'').trim();if(!q)return null;
+ const get=async(url,opt)=>{const c=new AbortController();const tm=setTimeout(()=>c.abort(),9000);try{const r=await fetch(url,{...opt,signal:c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(tm)}};
+ if(S.gkey){const j=await get(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(S.gkey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,source:from,target:to,format:'text'})});
+  const t=j&&j.data&&j.data.translations&&j.data.translations[0].translatedText;if(t)return t}
+ const g=await get(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(q)}`);
+ if(Array.isArray(g)&&Array.isArray(g[0])){const t=g[0].map(x=>x&&x[0]).join('');if(t)return t}
+ const m=await get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${from}%7C${to}`);
+ const t=m&&m.responseData&&m.responseData.translatedText;if(t&&+m.responseStatus===200&&!/MYMEMORY|LIMIT|QUERY LENGTH/i.test(t))return t;
+ return null}
+/* 영숙 님의 부탁("~물어봐 줘")을 직원에게 하는 정중한 질문으로 바꿔요 */
+async function makeQuestion(ko){const m=ko.trim().match(/^([\s\S]*?)(?:라고|이라고)?\s*(?:좀\s*)?(?:물어|여쭤|알아|확인해|말해)\s*(?:봐|보|줘)?\s*(?:줘|주세요|줄래요?|줄래|봐)?[\s.?!~]*$/);
+ const core=m&&m[1].trim()?m[1].trim().replace(/[,，]\s*$/,''):ko.trim();const ja=await translate(core,'ko','ja');if(!ja)return null;
+ const body=ja.replace(/[。．.？?！!]+$/,'');
+ return m&&m[1].trim()?`すみません、${body}${/[かの]$/.test(body)?'を':'か'}教えていただけますか？`:`すみません、${body}。`}
+const SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
+const jwa=t=>{t=String(t||'');if(t.includes('|')||!SEG)return jw(t);let out='';for(const {segment:g} of SEG.segment(t)){const glue=/^(?:は|が|を|に|で|と|の|も|へ|や|か|ね|よ|な|わ|から|まで|より|です|ます|でした|ました|ません|ですか|ますか|ください|て|た|だ|ん|る|ば|けど|ので|くらい|ぐらい|ほど|だけ|など)$|^[、。？！?!・ー」』）)\s]+$/.test(g);out+=(out&&!glue?'<wbr>':'')+esc(g)}return out};
+const curQ=()=>S.trQ||{ja:JP_Q,ko:KO_Q};
+const speak=()=>talk([[j0(curQ().ja),'ja-JP']]);
 const msgSpeech=m=>m.say||[[plain([m.q?m.h:'',m.t,m.sub].filter(Boolean).join(' ')),'ko-KR']];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const stopRec=(abort)=>{if(rec){const r=rec;rec=null;try{abort?r.abort():r.stop()}catch(e){}}};
-const hush=()=>{stopRec(1);try{speechSynthesis.cancel()}catch(e){}};
+const hush=()=>{stopRec(1);ttok++;try{speechSynthesis.cancel()}catch(e){}if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}};
 
 /* ---------- 주소카드 크게 ---------- */
 def('addr','주소카드 크게 보기',()=>{const a=ADDR[S.addr]||ADDR.hotel;
@@ -817,7 +882,7 @@ def('demo','전체 화면 보기',()=>page('전체 화면 보기',`
 
 /* ---------- 라우터 ---------- */
 let cur='home',hist=[],T=[];
-function go(id,o={}){if(!SCR[id])id='home';hush();T.forEach(clearTimeout);T=[];S._p=0;if(id!=='room')S._voice=null;
+function go(id,o={}){if(!SCR[id])id='home';hush();if(id!=='tr-hear')S._live=null;T.forEach(clearTimeout);T=[];S._p=0;if(id!=='room')S._voice=null;
  if(!o.replace&&cur!==id)hist.push(cur);if(id==='home')hist=[];cur=id;save();setHash(id);render()}
 function back(){hush();T.forEach(clearTimeout);T=[];S._p=0;S._voice=null;cur=hist.pop()||'home';setHash(cur);render()}
 function toRoom(){hush();T.forEach(clearTimeout);T=[];S._p=0;hist=['home'];cur='room';save();setHash('room');render()}
@@ -864,7 +929,13 @@ const A_={
  vClose:()=>{stopRec(1);S._voice=null;T.forEach(clearTimeout);T=[];render()},
  vDemo:()=>{stopRec(1);if(S._voice){S._voice.live=false;S._voice.p=0;render()}},
  vDone:()=>{const V=S._voice;if(!V)return;S._voice=null;stopRec();T.forEach(clearTimeout);T=[];const txt=(V.live&&V.txt.trim())||vText(V.k);S._viaVoice=true;
-  if(V.k==='s07'){S.chipOn='tr';say(txt,{h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',say:[['이렇게 물어볼게요.','ko-KR'],[j0(JP_Q),'ja-JP']],btns:[{l:'이지가 대신 묻기',a:'trAsk',v:'ai',tag:'tr'},{l:'화면만 보여주기',a:'trAsk',v:'show',tag:'tr'}]},900)}
+  if(V.k==='s07'){S.chipOn='tr';const btns=()=>[{l:'이지가 대신 묻기',a:'trAsk',v:'ai',tag:'tr'},{l:'화면만 보여주기',a:'trAsk',v:'show',tag:'tr'}];
+   if(!(V.live&&V.txt.trim())){S.trQ=null;say(txt,{h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',say:[['이렇게 물어볼게요.','ko-KR'],[j0(JP_Q),'ja-JP']],btns:btns()},900)}
+   else{S.log.push({k:'me',t:txt});S._typing=true;S._viaVoice=false;save();render();
+    makeQuestion(txt).then(async ja=>{const ko=ja?(await translate(ja,'ja','ko'))||txt:'';S._typing=false;
+     const m=ja?(S.trQ={ja,ko},{k:'bot',h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',ja,ko,say:[['이렇게 물어볼게요.','ko-KR'],[ja,'ja-JP']],btns:btns()})
+      :(S.trQ=null,{k:'bot',h:'이지로 통역하기',t:'번역 서버에 연결하지 못해서 예시 문장으로 보여 드릴게요.',sum:'jp',btns:btns()});
+     S.log.push(m);save();if(cur==='room'){render();talk(msgSpeech(m))}})}}
   else send(txt)},
  /* 여행 만들기 */
  shot:v=>{S._shot=+v;render()},
@@ -930,23 +1001,34 @@ const A_={
  trStart:()=>{S.chipOn='tr';openVoice('s07')},
  trAsk:v=>{S.trMode=v;go('tr-ask')},
  speak:()=>speak(),
- trHear:()=>{S._hs=false;S._koSaid=false;go('tr-hear',{replace:true})},
- trReplay:()=>talk([...JP_A.map(j=>[j0(j),'ja-JP',{alt:1,pitch:1.1}]),[plain(KO_A),'ko-KR']]),
+ trHear:()=>{S._hs=false;S._koSaid=false;S._live=null;go('tr-hear',{replace:true});if(S.trQ&&listenStaff())render()},
+ trListen:()=>{if(listenStaff())render()},
+ trStopListen:()=>{if(S._live&&S._live.state==='listen')finishStaff()},
+ trDemo:()=>{stopRec(1);S._live=null;S._hs=false;S._p=0;render()},
+ trReplay:()=>S._live&&S._live.ko?talk([[S._live.ja,'ja-JP',{alt:1}],[S._live.ko,'ko-KR']]):talk([...JP_A.map(j=>[j0(j),'ja-JP',{alt:1,pitch:1.1}]),[plain(KO_A),'ko-KR']]),
  sayMsg:v=>{const m=S.log[+v];if(m)talk(msgSpeech(m))},
  sayOrder:()=>talk([...cartIds().map(k=>[`${M(k).jp}を${S.cart[k]}つ`,'ja-JP']),['これをください。','ja-JP']]),
  sayAddr:()=>{const a=ADDR[S.addr]||ADDR.hotel;talk([['ここまでお願いします。','ja-JP'],[j0(a.jp),'ja-JP'],[j0(a.ad),'ja-JP']])},
- trAgain:()=>go('tr-ask',{replace:true}),
- trSum:()=>{finish('tr',S.trMode);S.stat.tr++;S.chipOn='';toRoom();
-  S._viaVoice=true;say(null,{h:'이지로 통역하기 결과',say:[['25분쯤, 앉아서 기다릴 수 있대요. 기다릴까요, 다른 곳 갈까요?','ko-KR']],t:'<b class="big" style="font-size:19px">25분쯤, 앉아서 기다릴 수 있대요.</b>',sum:'trRes',sub:'기다릴까요, 다른 곳 갈까요?',btns:[{l:'기다릴게요',a:'trDec',v:'wait',now:1},{l:'다른 곳 찾아줘',a:'trDec',v:'other',now:1}]},900)},
- trDec:v=>{if(v==='wait')say('기다릴게요.',{t:'좋아요. 입구 명단에 <b class="blue">이름</b>을 적고 안쪽 의자에 앉아 계세요. <b class="blue">13:45쯤</b> 들어갈 수 있어요.',sub:'일정은 바꾸지 않았어요.'});
+ trAgain:()=>{S._live=null;go('tr-ask',{replace:true})},
+ trSum:()=>{const L=S._live;finish('tr',S.trMode);S.stat.tr++;S.chipOn='';S._live=null;toRoom();S._viaVoice=true;
+  if(L&&L.ja){say(null,{h:'이지로 통역하기 결과',t:'직원분이 이렇게 대답했어요.',sum:'trLive',ja:L.ja,ko:L.ko||'번역하지 못했어요.',say:[[L.ko||'번역하지 못했어요.','ko-KR']],sub:'어떻게 할까요?',btns:[{l:'기다릴게요',a:'trDec',v:'wait',now:1},{l:'다른 곳 찾아줘',a:'trDec',v:'other',now:1}]},700);return}
+  say(null,{h:'이지로 통역하기 결과',say:[['25분쯤, 앉아서 기다릴 수 있대요. 기다릴까요, 다른 곳 갈까요?','ko-KR']],t:'<b class="big" style="font-size:19px">25분쯤, 앉아서 기다릴 수 있대요.</b>',sum:'trRes',sub:'기다릴까요, 다른 곳 갈까요?',btns:[{l:'기다릴게요',a:'trDec',v:'wait',now:1},{l:'다른 곳 찾아줘',a:'trDec',v:'other',now:1}]},900)},
+ trDec:v=>{if(v==='wait')say('기다릴게요.',S.trQ?{t:'좋아요. 직원분 안내대로 기다려 주세요.',sub:'일정은 바꾸지 않았어요.'}:{t:'좋아요. 입구 명단에 <b class="blue">이름</b>을 적고 안쪽 의자에 앉아 계세요. <b class="blue">13:45쯤</b> 들어갈 수 있어요.',sub:'일정은 바꾸지 않았어요.'});
   else say('다른 곳 찾아줘.',{t:'알겠어요. 근처에서 바로 앉아 쉴 수 있는 곳 두 곳을 찾았어요.',sub:'고르기 전까지 일정은 바꾸지 않아요.',btns:[{l:'카페 히나타 · 걸어서 3분',a:'cafe',v:'0',now:1},{l:'킷사 소라 · 걸어서 6분',a:'cafe',v:'1',now:1}]})},
  cafe:v=>{const n=PLACES['cafe'+v].n;say(`${n}로 갈게요.`,{t:`${n}까지 가는 방법을 보여 드릴게요.`,btns:[{l:'가는 방법 보기',a:'routeTo',v:'cafe'+v,nav:1}]})},
+ saveKey:()=>{const el=document.getElementById('gkey');S.gkey=(el&&el.value||'').trim();save();toast(S.gkey?'키를 이 브라우저에 저장했어요':'키를 비웠어요');render()},
+ clearKey:()=>{S.gkey='';save();render()},
+ jaVoice:v=>{S.jaVoice=v;save();render()},
+ testApi:async()=>{const el=document.getElementById('apiTest');if(el){el.style.display='';el.innerHTML='<b>연결하는 중이에요…</b>'}
+  const ja=await translate('화장실이 어디에 있나요?','ko','ja');const ok=!!ja;const e2=document.getElementById('apiTest');if(!e2)return;
+  e2.innerHTML=ok?`<small>번역 연결됨</small><b lang="ja">${jwa(ja)}</b><span>화장실이 어디에 있나요?</span>`:'<small style="color:var(--warn)">연결 안 됨</small><b>번역 서버에 연결하지 못했어요.</b><span>인터넷 연결을 확인하거나 API 키를 넣어 주세요.</span>';
+  if(ok)talk([[ja,'ja-JP']])},
  /* 시연 */
  jump:v=>{sheet='';J[v]&&J[v]()},
  reset:()=>{const fs=S.fs;S=structuredClone(S0);S.fs=fs;save();hist=[];go('home')}
 };
 function openVoice(k){if(cur!=='room'){hist=['home'];cur='room'}hush();S._voice={k,p:0,live:false,txt:''};T.forEach(clearTimeout);T=[];
- if(SR&&k!=='s07'){try{const r=new SR();rec=r;r.lang='ko-KR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ if(SR){try{const r=new SR();rec=r;r.lang='ko-KR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;const V=S._voice;if(!V||rec!==r)return;V.txt=t;const el=document.querySelector('.vt');if(el)el.innerHTML=`<span class="live">${esc(t)}</span>`};
   r.onerror=()=>{if(rec!==r)return;rec=null;const V=S._voice;if(V&&!V.txt){V.live=false;V.p=0;toast('마이크를 쓸 수 없어서 예시 문장으로 보여 드려요');render()}};
   r.onend=()=>{if(rec!==r)return;rec=null;const V=S._voice;if(V&&V.live&&V.txt.trim())A_.vDone();else if(V&&V.live){V.live=false;V.p=0;render()}};
