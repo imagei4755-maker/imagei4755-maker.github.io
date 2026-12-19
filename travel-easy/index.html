@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>트래블이지 앱 프로토타입 v2</title>
-<meta name="claude:search" content="60세 이상 여행자를 위한 AI 여행 도우미 앱 '트래블이지(Travel Easy)'의 클릭 가능한 모바일 프로토타입 v2입니다. 카카오톡 방 목록처럼 내 여행 목록에서 여행방에 들어가고, 여행방 안에서 이지와 대화하며 예약 캡처로 여행 만들기, 일정 확정, 일행 공유 웹, 메뉴판 번역, 이지로 통역하기, 여행의 빈칸(대체 일정)을 직접 눌러 볼 수 있습니다.">
+<meta name="claude:search" content="60세 이상 여행자를 위한 AI 여행 도우미 앱 '트래블이지(Travel Easy)'의 클릭 가능한 모바일 프로토타입 v2입니다. 카카오톡 방 목록처럼 내 여행 목록에서 여행방에 들어가고, 여행방 안에서 이지와 대화하며 예약 캡처로 여행 만들기, 일정 확정, 일행 공유 웹, 메뉴판 번역, 이지로 통역하기, 지금 갈 곳 찾기(대체 일정)을 직접 눌러 볼 수 있습니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:light;
@@ -533,7 +533,7 @@ function chips(){const p=S.plan;
  if(S.phase!=='trip'&&!p.confirmed){
   if(p.table)return [['여행 일정','cal',G('sched')],['내 여행방','home',G('menu')]];
   return [['여행 준비','bag',A('chipStart')],['예약 정보','folder',G('docs')]]}
- return [['메뉴 보고 주문하기','food',G('order'),'menu'],['이지로 통역하기','chat',A('trStart'),'tr'],['여행의 빈칸','pin',A('gapStart'),'gap'],['가는 방법 보기','route',A('routeTo',''),'route']]}
+ return [['메뉴 보고 주문하기','food',G('order'),'menu'],['이지로 통역하기','chat',A('trStart'),'tr'],['지금 갈 곳 찾기','pin',A('gapStart'),'gap'],['가는 방법 보기','route',A('routeTo',''),'route']]}
 def('room','여행방',()=>{const R=roomInfo(),V=S._voice;
  let bottom;
  if(V){const p=V.p,w=VOICE[V.k].w.slice(0,p);
@@ -554,7 +554,7 @@ def('room','여행방',()=>{const R=roomInfo(),V=S._voice;
 function send(v){v=v.slice(0,200);
  if(S.phase!=='trip'&&!S.plan.confirmed){say(v,{t:'지금은 여행 준비 중이에요. 대화 속 버튼이나 아래 ‘여행 준비’를 눌러 이어서 해 주세요.'});return}
  if(/수족관|공사|휴관|못 들어|어디 갈/.test(v)&&S.phase==='trip'){
-  say(v,{h:'여행의 빈칸 제안',t:'수족관 근처에서 오후 5시 저녁 예약 전에 다녀올 곳을 찾았어요.',btns:[{l:'대체 일정 보기',go:'gap',tag:'gap'}]},900);return}
+  say(v,{t:'수족관 근처에서 오후 5시 저녁 예약 전에 다녀올 곳을 찾았어요.',btns:[{l:'대체 일정 보기',go:'gap',tag:'gap'}]},900);return}
  if(/일정|오후|오늘|뭐 하/.test(v)&&S.phase==='trip'){S.asked=true;
   say(v,{t:changed()?'오후 2시 10분은 오사카시립미술관 상설전, 5시는 우메다 저녁 식사예요.':'오후 2시는 수족관 관람, 5시는 우메다 저녁 식사예요.'});return}
  if(/통역|직원|물어|줄|기다|대기/.test(v)){S.chipOn='tr';
@@ -692,9 +692,9 @@ def('share','일정 공유',()=>page('일정 공유',`
  ${note('일행은 앱을 깔지 않고 카카오톡 링크로 봐요. 일정을 바꾸면 같은 링크에 바로 보여요.','n','users')}`,
  bt('카카오톡으로 링크 보내기',A('sendLink'))+`<div class="row">${bt('일행 화면 미리보기',A('webTab','일정'),'s')}${bt('여행방으로',A('toRoom'),'s')}</div>`));
 
-/* ---------- S08 여행의 빈칸 ---------- */
-def('gap','여행의 빈칸 · 대체 일정 선택',()=>{const done=!!S.s08;
- return page('여행의 빈칸',`
+/* ---------- S08 대체 일정 ---------- */
+def('gap','대체 일정 선택',()=>{const done=!!S.s08;
+ return page('대체 일정',`
  ${lead('오사카시립미술관 상설전','수족관 근처에서 지금 관람할 수 있는 전시예요.','5월 14일 · 수족관 관람 대체')}
  <img class="hero" src="${MUSEUM}" alt="오사카시립미술관 건물과 연못">
  <div class="stats"><div><span>도보</span><b>8분</b></div><div><span>관람 시간</span><b>1시간</b></div><div><span>예상 비용</span><b style="color:var(--warn)">¥1,500</b></div></div>
@@ -703,7 +703,7 @@ def('gap','여행의 빈칸 · 대체 일정 선택',()=>{const done=!!S.s08;
  ${note('17:00 저녁 예약은 유지해요.','','cal')}
  ${done?note(changed()?'이미 미술관으로 바꿨어요.':'기존 일정을 유지하기로 했어요.','n','check'):''}`,
  done?bt('여행방으로 돌아가기',A('toRoom')):bt('기존 일정 유지',A('gapKeep'),'s')+bt('예약·비용 확인하기',G('gapcost')),{time:'13:56'})});
-def('gapcost','여행의 빈칸 · 예약과 비용 확인',()=>page('여행의 빈칸',`
+def('gapcost','예약과 비용 확인',()=>page('예약과 비용',`
  ${lead('예약과 비용을 확인해 주세요','수족관 예약을 취소하고 미술관 입장권 1장을 예약해요.')}
  <div class="sep"></div>
  <div><span class="mute" style="font-size:15px">취소할 예약</span><h3 style="font-size:20px;margin:2px 0 6px">14:00 수족관 관람</h3><div class="money"><span class="mute">취소 수수료</span><b>¥1,000</b></div></div>
@@ -769,7 +769,7 @@ function talk(list,done){
  setTimeout(()=>{list.forEach(([t,lang,o={}],k)=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;if(k===list.length-1){u.onend=end;u.onerror=end}ss.speak(u)})},60);
  T.push(setTimeout(end,est));return true}
 const speak=()=>talk([[JP_Q,'ja-JP']]);
-const msgSpeech=m=>m.say||[[plain([m.h,m.t,m.sub].filter(Boolean).join(' ')),'ko-KR']];
+const msgSpeech=m=>m.say||[[plain([m.q?m.h:'',m.t,m.sub].filter(Boolean).join(' ')),'ko-KR']];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const stopRec=(abort)=>{if(rec){const r=rec;rec=null;try{abort?r.abort():r.stop()}catch(e){}}};
 const hush=()=>{stopRec(1);try{speechSynthesis.cancel()}catch(e){}};
@@ -808,7 +808,7 @@ def('web','일행 여행 웹',()=>{const tab=S.wtab,d=DAYS(),names=['영숙','�
  <div class="wbody">${body}</div></div>`}});
 
 /* ---------- 전체 화면 (시연 메뉴) ---------- */
-const JUMPS=[['reset','처음부터 · 여행 없음'],['jPlan','여행 만들기 · 이지와 여행 준비'],['jConfirmed','일정 확정 직후 여행방'],['jTrip','여행 3일 차 여행방'],['jS08','S08 수족관 휴관 · 여행의 빈칸'],['jS07','S07 이지로 통역하기'],['jMenu','메뉴 보고 주문하기'],['jWeb','일행 웹 · 공유받은 여행'],['jRoomMenu','여행방 메뉴']];
+const JUMPS=[['reset','처음부터 · 여행 없음'],['jPlan','여행 만들기 · 이지와 여행 준비'],['jConfirmed','일정 확정 직후 여행방'],['jTrip','여행 3일 차 여행방'],['jS08','S08 수족관 휴관 · 대체 일정'],['jS07','S07 이지로 통역하기'],['jMenu','메뉴 보고 주문하기'],['jWeb','일행 웹 · 공유받은 여행'],['jRoomMenu','여행방 메뉴']];
 def('demo','전체 화면 보기',()=>page('전체 화면 보기',`
  ${lead('시나리오 바로 가기','원하는 장면부터 눌러 볼 수 있어요.')}
  <div class="mlist">${JUMPS.map(([k,l])=>`<button ${A('jump',k)}><span class="tx"><b>${l}</b></span>${ic('chev')}</button>`).join('')}</div>
@@ -908,12 +908,12 @@ const A_={
  leaveWeb:()=>{if(hist.length)back();else go(S.phase==='none'?'home':'room')},
  addrOpen:v=>{S.addr=v;go('addr')},
  /* S08 */
- gapStart:()=>{if(S.phase!=='trip'){toast('여행의 빈칸은 여행 중에 쓸 수 있어요');return}
+ gapStart:()=>{if(S.phase!=='trip'){toast('지금 갈 곳 찾기는 여행 중에 쓸 수 있어요');return}
   if(!S.s08){S.chipOn='gap';openVoice('s08')}else say(null,{t:'지금 어떤 상황인지 말씀해 주세요. 갈 곳을 함께 찾아볼게요.'},500)},
  gapKeep:()=>{S.s08='kept';S.chipOn='';finish('gap');toRoom();
-  say(null,{q:{h:'여행의 빈칸 제안에 답글',t:'저녁 예약 전에 다녀올 곳을 찾았어요.'},h:'기존 일정을 유지했어요.',sum:'keep'})},
+  say(null,{q:{h:'앞선 제안에 답글',t:'저녁 예약 전에 다녀올 곳을 찾았어요.'},h:'기존 일정을 유지했어요.',sum:'keep'})},
  gapChange:()=>{S.s08='changed';S.chipOn='';S.routeTo='museum';finish('gap');toRoom();
-  say(null,{q:{h:'여행의 빈칸 제안에 답글',t:'저녁 예약 전에 다녀올 곳을 찾았어요.'},h:'미술관으로 일정을 바꿨어요.',sum:'changed',btns:[{l:'미술관까지 길 안내',a:'routeTo',v:'museum',nav:1},{l:'변경된 일정 보기',a:'schedDay',v:'3',nav:1}]},900)},
+  say(null,{q:{h:'앞선 제안에 답글',t:'저녁 예약 전에 다녀올 곳을 찾았어요.'},h:'미술관으로 일정을 바꿨어요.',sum:'changed',btns:[{l:'미술관까지 길 안내',a:'routeTo',v:'museum',nav:1},{l:'변경된 일정 보기',a:'schedDay',v:'3',nav:1}]},900)},
  schedDay:v=>{S.sday=+v;go('sched')},
  routeTo:v=>{S.routeTo=v||'';S.rmode=0;go('route')},
  rmode:v=>{S.rmode=+v;render()},
