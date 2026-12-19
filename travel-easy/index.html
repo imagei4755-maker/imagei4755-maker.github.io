@@ -18,7 +18,7 @@ button{cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--pm);outline-offset:2px}
 h1,h2,h3,p{margin:0}
-[lang=ja]{font-family:"Hiragino Sans","Noto Sans JP",Pretendard,sans-serif}
+[lang=ja]{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;font-family:"Hiragino Sans","Noto Sans JP",Pretendard,sans-serif}
 .wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px 20px;min-height:100%}
 .side{width:300px;flex:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;position:sticky;top:32px;max-height:calc(100vh - 64px);overflow:auto}
 .side img{width:150px;display:block}
@@ -410,9 +410,9 @@ const cartIds=()=>Object.keys(S.cart).filter(k=>S.cart[k]>0);
 const cartN=()=>cartIds().reduce((a,k)=>a+S.cart[k],0);
 const cartSum=()=>cartIds().reduce((a,k)=>a+M(k).p*S.cart[k],0);
 const ADDR={
- hotel:{kind:'숙소 · 오사카',icon:'hotel',name:'호텔 그란비아 오사카',jp:'ホテルグランヴィア大阪',zip:'〒530-0001',ad:'大阪市北区梅田3丁目1番1号'},
- museum:{kind:'3일 차 · 오사카',icon:'museum',name:'오사카시립미술관',jp:'大阪市立美術館',zip:'〒543-0063',ad:'大阪市天王寺区茶臼山町1-82'},
- yasaka:{kind:'2일 차 · 교토',icon:'shrine',name:'야사카 신사',jp:'八坂神社',zip:'〒605-0073',ad:'京都市東山区祇園町北側625'}};
+ hotel:{kind:'숙소 · 오사카',icon:'hotel',name:'호텔 그란비아 오사카',jp:'ホテル|グランヴィア|大阪',zip:'〒530-0001',ad:'大阪市|北区|梅田|3丁目|1番1号'},
+ museum:{kind:'3일 차 · 오사카',icon:'museum',name:'오사카시립미술관',jp:'大阪市立|美術館',zip:'〒543-0063',ad:'大阪市|天王寺区|茶臼山町|1-82'},
+ yasaka:{kind:'2일 차 · 교토',icon:'shrine',name:'야사카 신사',jp:'八坂|神社',zip:'〒605-0073',ad:'京都市|東山区|祇園町|北側|625'}};
 const PLACES={
  museum:{n:'오사카시립미술관',q:'大阪市立美術館',addr:'museum',modes:[['walk','도보','8분','지금 위치에서 가까워요'],['taxi','택시','약 4분','¥700 예상'],['train','전철','12분','¥190 예상 · 환승 없음']]},
  aquarium:{n:'수족관',q:'大阪 水族館',modes:[['walk','도보','25분','오르막은 없어요'],['taxi','택시','약 10분','¥1,500 예상'],['train','전철','18분','¥240 예상 · 환승 1번']]},
@@ -421,9 +421,11 @@ const PLACES={
  cafe1:{n:'킷사 소라',q:'喫茶店',modes:[['walk','도보','6분','큰길을 따라 걸어요'],['taxi','택시','약 3분','¥600 예상']]}};
 const gmap=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const gdir=(q,m)=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=${({walk:'walking',taxi:'driving',train:'transit'})[m]||'walking'}`;
-const JP_Q='すみません、待ち時間はどのくらいですか？座って待てますか？3人です。';
-const KO_Q='대기 시간이 얼마나 되나요? 앉아서 기다릴 수 있나요? 3명이에요.';
-const JP_A=['今だと25分くらいですね。','中の椅子で座って待てますよ。','お名前をこちらに書いてください。'];
+const JP_Q='すみません、|3人です。|待ち時間は|どのくらい|ですか？|座って|待てる|場所は|ありますか？';
+const jw=t=>String(t).split('|').map(esc).join('<wbr>');
+const j0=t=>String(t).replace(/\|/g,'');
+const KO_Q='실례합니다. 3명이에요. 대기 시간은 얼마나 되나요? 앉아서 기다릴 곳이 있나요?';
+const JP_A=['今だと|25分|くらい|ですね。','中の|椅子に|座って|お待ち|いただけますよ。','こちらに|お名前を|お書き|ください。'];
 const KO_A='지금은 <b>25분쯤</b> 걸려요. <b>안쪽 의자에 앉아서</b> 기다리시면 돼요. 여기에 <b>이름을 적어</b> 주세요.';
 const VOICE={
  s07:{w:['앉아서','기다릴 수 있는지,','얼마나','걸리는지','물어봐 줘.'],br:1},
@@ -474,7 +476,7 @@ const SUM={
  table:()=>{const d=DAYS();return `<div class="sum"><b>5월 12일 – 15일 · ${partyLine()}</b><span>${S.plan.pace==='full'?'여러 곳 알차게 보기':'여유롭게 둘러보기'}</span>${d.slice(0,2).map(x=>`<div class="g"><b>${x.d} · ${x.city}</b><span>${x.line}</span>${x.line2?`<span>${x.line2}</span>`:''}</div>`).join('')}</div>`},
  kyoto:()=>`<div class="sum"><div class="g"><b>오전 · 기온</b><span>기온 거리 산책</span></div><div class="g"><b>오후 · 야사카 신사</b><span>기온에서 걸어서 5분</span></div></div>`,
  all:()=>`<div class="sum">${DAYS().map(x=>`<div class="g"><b>${x.d}${x.n===3?'':' · '+x.city}</b><span>${x.line}</span></div>`).join('')}</div>`,
- jp:()=>`<div class="jpbox"><b lang="ja">${JP_Q}</b><span>${KO_Q}</span></div>`,
+ jp:()=>`<div class="jpbox"><b lang="ja">${jw(JP_Q)}</b><span>${KO_Q}</span></div>`,
  trRes:()=>`<div class="kv"><span>대기</span><span><b class="blue">25분</b> · 13:45쯤 입장</span><span>자리</span><span>안쪽 의자에서 대기</span><span>할 일</span><span>입구 명단에 이름 적기</span></div>`,
  keep:()=>`<div class="kv tl"><span>14:00</span><span>수족관 예약 유지</span><span>17:00</span><span>우메다 저녁 예약 유지</span></div>`,
  changed:()=>`<div class="kv tl"><span>14:00</span><span>수족관 예약 취소</span><span>14:10</span><span>미술관 상설전 예약 완료</span><span>17:00</span><span>우메다 저녁 예약 유지</span></div>`,
@@ -493,7 +495,6 @@ function msgHtml(m,i){
  if(m.sub)h+=`<span class="msub">${m.sub}</span>`;
  if(m.btns)h+=`<div class="cbs">${m.btns.map((b,j)=>{const on=m.pick===j,off=m.pick!=null&&!on&&!b.nav;
   return `<button class="cb ${b.nav?'':on?'on':off?'off':''}" ${A('mb',i+'|'+j)}${on||off?' aria-disabled="true"':''}>${esc(b.l)}${on?`<i class="ck">${ic('check')}</i>`:''}</button>`}).join('')}</div>`;
- if(TTS&&m.k==='bot')h+=`<button class="spk" ${A('sayMsg',i)} aria-label="소리로 듣기">${ic('spk')}</button>`;
  return h+'</div>';
 }
 /* 버튼 상태: 그 일을 마쳤을 때 고른 표시로 바뀌어요 */
@@ -743,18 +744,18 @@ def('order-show','주문 문장 · 직원에게 보여주기',()=>({cls:'staffv'
 const steps=n=>`<div class="steps">${['1 묻기','2 대답 듣기','3 정리'].map((s,i)=>`<span class="${i<n?'done':i===n?'on':''}">${s}</span>`).join('')}</div>`;
 def('tr-ask','이지로 통역하기 · 직원에게 묻는 중',()=>{const show=S.trMode==='show';
  return {cls:'voice',time:'13:17',html:`<div class="vtop"><div class="vl" role="status">${ic(show?'chat':'spk')}<span>${show?'직원분께 화면을 보여 주세요':'이지가 직원분께 묻고 있어요'}</span>${show?'':'<i class="dots" aria-hidden="true"><b></b><b></b><b></b></i>'}</div>${steps(0)}</div>
- <main class="vbody z"><div class="staff"><small lang="ja">店員さんへ · 직원분께</small><p class="jpL" lang="ja">${JP_Q}</p><p class="koS">${KO_Q}</p></div><p class="hint">휴대폰을 직원분 쪽으로 들어 주세요</p></main>
+ <main class="vbody z"><div class="staff"><small lang="ja">店員さんへ · 직원분께</small><p class="jpL" lang="ja">${jw(JP_Q)}</p><p class="koS">${KO_Q}</p></div><p class="hint">휴대폰을 직원분 쪽으로 들어 주세요</p></main>
  <div class="vfoot"><div class="acts">${show?'':`<button class="pill" ${A('speak')}>${ic('spk')}다시 말하기</button>`}<button class="pill p" ${A('trHear')}>직원분 대답 듣기</button></div>
  <button class="xbtn" ${A('back')} aria-label="그만하고 닫기">${ic('x')}</button></div>`,
  after:()=>{if(!show)speak()}}});
 def('tr-hear','이지로 통역하기 · 상대방 대답 듣기',()=>{const p=S._p||0,n=JP_A.length,done=p>=n,started=!!S._hs;
  return {cls:'voice',time:'13:17',html:`<div class="vtop"><div class="vl" role="status">${ic('mic')}<span>${done?'직원분 대답을 들었어요':'직원분 대답을 듣고 있어요'}</span>${done?'':'<i class="dots" aria-hidden="true"><b></b><b></b><b></b></i>'}</div>${steps(1)}</div>
- <main class="vbody z" aria-live="polite"><p class="jpM" lang="ja">${started?JP_A.slice(0,done?n:p+1).join(''):''}${done?'':'<span class="caret"></span>'}</p>${done?`<p class="koM">${KO_A}</p><p class="warnT">번역이 틀릴 수 있어요. 숫자가 다르면 다시 물어봐 주세요.</p>`:''}</main>
+ <main class="vbody z" aria-live="polite"><p class="jpM" lang="ja">${started?JP_A.slice(0,done?n:p+1).map(x=>jw(x)+'<wbr>').join(''):''}${done?'':'<span class="caret"></span>'}</p>${done?`<p class="koM">${KO_A}</p><p class="warnT">번역이 틀릴 수 있어요. 숫자가 다르면 다시 물어봐 주세요.</p>`:''}</main>
  <div class="vfoot">${done?`<div class="acts"><button class="pill" ${A('trReplay')}>${ic('spk')}다시 듣기</button><button class="pill" ${A('trAgain')}>다시 물어보기</button><button class="pill p" ${A('trSum')}>여행방에 정리하기</button></div>`:''}
  <button class="xbtn" ${A('back')} aria-label="그만하고 닫기">${ic('x')}</button></div>`,
  after:()=>{if(!started){T.push(setTimeout(()=>{if(cur==='tr-hear'){S._hs=true;render()}},800));return}
   if(!done){const next=()=>{if(cur==='tr-hear'&&(S._p||0)===p){S._p=p+1;render()}};
-   if(!talk([[JP_A[p],'ja-JP',{alt:1,pitch:1.1}]],()=>T.push(setTimeout(next,300))))T.push(setTimeout(next,1300))}
+   if(!talk([[j0(JP_A[p]),'ja-JP',{alt:1,pitch:1.1}]],()=>T.push(setTimeout(next,300))))T.push(setTimeout(next,1300))}
   else if(!S._koSaid){S._koSaid=true;talk([[plain(KO_A),'ko-KR']])}}}});
 /* ---------- 목소리 (한국어 · 일본어) ---------- */
 const TTS='speechSynthesis' in window;
@@ -768,7 +769,7 @@ function talk(list,done){
  const est=list.reduce((a,[t,l])=>a+t.length*(l.startsWith('ja')?230:170),1500);
  setTimeout(()=>{list.forEach(([t,lang,o={}],k)=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=o.rate||(lang.startsWith('ja')?.92:1);u.pitch=o.pitch||1;const v=pickVoice(lang,o.alt);if(v)u.voice=v;if(k===list.length-1){u.onend=end;u.onerror=end}ss.speak(u)})},60);
  T.push(setTimeout(end,est));return true}
-const speak=()=>talk([[JP_Q,'ja-JP']]);
+const speak=()=>talk([[j0(JP_Q),'ja-JP']]);
 const msgSpeech=m=>m.say||[[plain([m.q?m.h:'',m.t,m.sub].filter(Boolean).join(' ')),'ko-KR']];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const stopRec=(abort)=>{if(rec){const r=rec;rec=null;try{abort?r.abort():r.stop()}catch(e){}}};
@@ -778,8 +779,8 @@ const hush=()=>{stopRec(1);try{speechSynthesis.cancel()}catch(e){}};
 def('addr','주소카드 크게 보기',()=>{const a=ADDR[S.addr]||ADDR.hotel;
  return page('주소카드',`
  ${lead(a.name,'택시 기사님이나 현지 직원에게 보여주세요.',a.kind)}
- <div class="addr">${ic(a.icon)}<span class="please" lang="ja">ここまでお願いします。</span><b class="nm" lang="ja">${a.jp}</b><span class="zip" lang="ja">${a.zip}</span><b class="ad" lang="ja">${a.ad}</b></div>`,
- (TTS?bt(`${ic('spk')}일본어로 들려주기`,A('sayAddr'),'s'):'')+`<a class="btn s" href="${gmap(a.jp+' '+a.ad)}" target="_blank" rel="noopener">${ic('map')}지도 열기</a>`)});
+ <div class="addr">${ic(a.icon)}<span class="please" lang="ja">ここまでお願いします。</span><b class="nm" lang="ja">${jw(a.jp)}</b><span class="zip" lang="ja">${a.zip}</span><b class="ad" lang="ja">${jw(a.ad)}</b></div>`,
+ (TTS?bt(`${ic('spk')}일본어로 들려주기`,A('sayAddr'),'s'):'')+`<a class="btn s" href="${gmap(j0(a.jp)+' '+j0(a.ad))}" target="_blank" rel="noopener">${ic('map')}지도 열기</a>`)});
 
 /* ---------- 일행 웹 (앱 설치 없음) ---------- */
 def('web','일행 여행 웹',()=>{const tab=S.wtab,d=DAYS(),names=['영숙','미경','순자'].slice(0,Math.max(S.plan.party,3));
@@ -791,7 +792,7 @@ def('web','일행 여행 웹',()=>{const tab=S.wtab,d=DAYS(),names=['영숙','�
   ${x.items.length?`<div class="tline">${x.items.filter(i=>!i.x).map((i,k,arr)=>`<div class="r"><span class="tm">${i.tm}</span><span class="ln"><i></i>${k<arr.length-1?'<s></s>':''}</span><span class="bx"><b>${i.n}</b>${i.s?`<span>${i.s}</span>`:''}${i.chg?badge2('변경된 일정','ok'):''}</span></div>`).join('')}</div>`:`<p class="mute">${x.line}</p>`}
   ${a&&S.share.주소카드?`<button class="alink" ${A('addrOpen',x.addr)}><span class="pi">${ic('pin')}</span><span class="tx"><span>주소카드</span><b>${a.name}</b></span>${ic('chev')}</button>`:''}`}
  else if(tab==='주소카드'){const keys=['hotel',...(changed()?['museum']:[]),...(S.plan.kyoto?['yasaka']:[])];
-  body=`<h2 style="font-size:21px">숙소와 주요 장소</h2>${keys.map(k=>{const a=ADDR[k];return `<div class="acard"><small>${ic(a.icon)}${a.kind}</small><b>${a.name}</b><p lang="ja">${a.jp}<br>${a.ad}</p><div class="acts"><button ${A('addrOpen',k)}>${ic('large')}크게 보기</button><a href="${gmap(a.jp+' '+a.ad)}" target="_blank" rel="noopener">${ic('map')}지도 열기</a></div></div>`}).join('')}`}
+  body=`<h2 style="font-size:21px">숙소와 주요 장소</h2>${keys.map(k=>{const a=ADDR[k];return `<div class="acard"><small>${ic(a.icon)}${a.kind}</small><b>${a.name}</b><p lang="ja">${jw(a.jp)}<br>${jw(a.ad)}</p><div class="acts"><button ${A('addrOpen',k)}>${ic('large')}크게 보기</button><a href="${gmap(j0(a.jp)+' '+j0(a.ad))}" target="_blank" rel="noopener">${ic('map')}지도 열기</a></div></div>`}).join('')}`}
  else{body=`<div class="seg">${['공공기관','가족 연락처'].map(k=>`<button class="${S.wsos===k?'on':''}" ${A('wsos',k)}>${k}</button>`).join('')}</div>`+(S.wsos==='공공기관'?`
   <h2 style="font-size:21px">일본에서 긴급 신고</h2>
   <div class="sos"><a href="tel:119"><small>${ic('med')}구급·화재</small><b>119</b></a><a href="tel:110"><small>${ic('shield')}경찰</small><b>110</b></a></div>
@@ -863,7 +864,7 @@ const A_={
  vClose:()=>{stopRec(1);S._voice=null;T.forEach(clearTimeout);T=[];render()},
  vDemo:()=>{stopRec(1);if(S._voice){S._voice.live=false;S._voice.p=0;render()}},
  vDone:()=>{const V=S._voice;if(!V)return;S._voice=null;stopRec();T.forEach(clearTimeout);T=[];const txt=(V.live&&V.txt.trim())||vText(V.k);S._viaVoice=true;
-  if(V.k==='s07'){S.chipOn='tr';say(txt,{h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',say:[['이렇게 물어볼게요.','ko-KR'],[JP_Q,'ja-JP']],btns:[{l:'이지가 대신 묻기',a:'trAsk',v:'ai',tag:'tr'},{l:'화면만 보여주기',a:'trAsk',v:'show',tag:'tr'}]},900)}
+  if(V.k==='s07'){S.chipOn='tr';say(txt,{h:'이지로 통역하기',t:'이렇게 물어볼게요.',sum:'jp',say:[['이렇게 물어볼게요.','ko-KR'],[j0(JP_Q),'ja-JP']],btns:[{l:'이지가 대신 묻기',a:'trAsk',v:'ai',tag:'tr'},{l:'화면만 보여주기',a:'trAsk',v:'show',tag:'tr'}]},900)}
   else send(txt)},
  /* 여행 만들기 */
  shot:v=>{S._shot=+v;render()},
@@ -930,10 +931,10 @@ const A_={
  trAsk:v=>{S.trMode=v;go('tr-ask')},
  speak:()=>speak(),
  trHear:()=>{S._hs=false;S._koSaid=false;go('tr-hear',{replace:true})},
- trReplay:()=>talk([...JP_A.map(j=>[j,'ja-JP',{alt:1,pitch:1.1}]),[plain(KO_A),'ko-KR']]),
+ trReplay:()=>talk([...JP_A.map(j=>[j0(j),'ja-JP',{alt:1,pitch:1.1}]),[plain(KO_A),'ko-KR']]),
  sayMsg:v=>{const m=S.log[+v];if(m)talk(msgSpeech(m))},
  sayOrder:()=>talk([...cartIds().map(k=>[`${M(k).jp}を${S.cart[k]}つ`,'ja-JP']),['これをください。','ja-JP']]),
- sayAddr:()=>{const a=ADDR[S.addr]||ADDR.hotel;talk([['ここまでお願いします。','ja-JP'],[a.jp,'ja-JP'],[a.ad,'ja-JP']])},
+ sayAddr:()=>{const a=ADDR[S.addr]||ADDR.hotel;talk([['ここまでお願いします。','ja-JP'],[j0(a.jp),'ja-JP'],[j0(a.ad),'ja-JP']])},
  trAgain:()=>go('tr-ask',{replace:true}),
  trSum:()=>{finish('tr',S.trMode);S.stat.tr++;S.chipOn='';toRoom();
   S._viaVoice=true;say(null,{h:'이지로 통역하기 결과',say:[['25분쯤, 앉아서 기다릴 수 있대요. 기다릴까요, 다른 곳 갈까요?','ko-KR']],t:'<b class="big" style="font-size:19px">25분쯤, 앉아서 기다릴 수 있대요.</b>',sum:'trRes',sub:'기다릴까요, 다른 곳 갈까요?',btns:[{l:'기다릴게요',a:'trDec',v:'wait',now:1},{l:'다른 곳 찾아줘',a:'trDec',v:'other',now:1}]},900)},
