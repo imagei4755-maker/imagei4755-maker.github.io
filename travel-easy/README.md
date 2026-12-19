@@ -25,3 +25,6 @@
 ## 참고
 - 이지는 영숙 님 승인 없이 일정 · 예약 · 결제를 바꾸지 않아요.
 - 장소 · 금액 · 가족 번호 등은 시안의 예시 데이터예요. 미술관 사진은 시안에 쓰인 CC0 사진(Sakai Yayoi)입니다.
+
+## 발표 영상
+최종 발표용 2분 소개 영상(1920×1080, 소리 없음)은 [presentation/travel-easy-2min.mp4](presentation/travel-easy-2min.mp4)에, 슬라이드별 구성은 [presentation/slide-outline.md](presentation/slide-outline.md)에 있어요.
